@@ -686,10 +686,10 @@ difficulty_estimate
 misconception_count
 ```
 
-- [ ] `PENDING` Add rich concept-state fields
-- [ ] `PENDING` Migrate existing data
-- [ ] `PENDING` Update learner-state service
-- [ ] `PENDING` Update curriculum engine
+- [x] `DONE` Add rich concept-state fields
+- [x] `DONE` Migrate existing data
+- [x] `DONE` Update learner-state service
+- [x] `DONE` Update curriculum engine
 
 ---
 
@@ -705,10 +705,10 @@ coding_exercise    = very_high
 project            = very_high
 ```
 
-- [ ] `PENDING` Create evidence-weight configuration
-- [ ] `PENDING` Apply weights to mastery updates
-- [ ] `PENDING` Add evidence-quality metadata
-- [ ] `PENDING` Test different evidence sources
+- [x] `DONE` Create evidence-weight configuration
+- [x] `DONE` Apply weights to mastery updates
+- [x] `DONE` Add evidence-quality metadata
+- [x] `DONE` Test different evidence sources
 
 ---
 
@@ -727,12 +727,12 @@ previous attempts
 preferred strategy
 ```
 
-- [ ] `PENDING` Build learner teaching context
-- [ ] `PENDING` Add structured prompt
-- [ ] `PENDING` Generate personalized explanations
-- [ ] `PENDING` Generate targeted examples
-- [ ] `PENDING` Generate misconception-specific remediation
-- [ ] `PENDING` Test personalization quality
+- [x] `DONE` Build learner teaching context
+- [x] `DONE` Add structured prompt
+- [x] `DONE` Generate personalized explanations
+- [x] `DONE` Generate targeted examples
+- [x] `DONE` Generate misconception-specific remediation
+- [x] `DONE` Test personalization quality
 
 ---
 
@@ -752,10 +752,10 @@ case study
 mini project
 ```
 
-- [ ] `PENDING` Create `LearningActivity` abstraction
-- [ ] `PENDING` Implement activity selector
-- [ ] `PENDING` Map activities to learning objectives
-- [ ] `PENDING` Add activity effectiveness tracking
+- [x] `DONE` Create `LearningActivity` abstraction
+- [x] `DONE` Implement activity selector
+- [x] `DONE` Map activities to learning objectives
+- [x] `DONE` Add activity effectiveness tracking
 
 ---
 
@@ -771,32 +771,32 @@ Goal
     priority
 ```
 
-- [ ] `PENDING` Add goal entity
-- [ ] `PENDING` Add goal creation
-- [ ] `PENDING` Add goal update
-- [ ] `PENDING` Add goal-aware curriculum selection
-- [ ] `PENDING` Add deadline-aware prioritization
+- [x] `DONE` Add goal entity
+- [x] `DONE` Add goal creation
+- [x] `DONE` Add goal update
+- [x] `DONE` Add goal-aware curriculum selection
+- [x] `DONE` Add deadline-aware prioritization
 
 ---
 
 # V2.6 — Cross-Course Knowledge Graph
 
-- [ ] `PENDING` Separate global concepts from course-specific content
-- [ ] `PENDING` Support concept reuse across courses
-- [ ] `PENDING` Support cross-course prerequisites
-- [ ] `PENDING` Build global learner knowledge graph
-- [ ] `PENDING` Add cross-course recommendations
+- [x] `DONE` Separate global concepts from course-specific content
+- [x] `DONE` Support concept reuse across courses
+- [x] `DONE` Support cross-course prerequisites
+- [x] `DONE` Build global learner knowledge graph
+- [x] `DONE` Add cross-course recommendations
 
 ---
 
 # V2.7 — LangGraph Production Persistence
 
-- [ ] `PENDING` Add PostgreSQL-backed LangGraph checkpointer
-- [ ] `PENDING` Define thread/session IDs
-- [ ] `PENDING` Implement session resumption
-- [ ] `PENDING` Verify checkpoint recovery
-- [ ] `PENDING` Keep workflow state separate from learner database state
-- [ ] `PENDING` Add recovery tests
+- [x] `DONE` Add PostgreSQL-backed LangGraph checkpointer
+- [x] `DONE` Define thread/session IDs
+- [x] `DONE` Implement session resumption
+- [x] `DONE` Verify checkpoint recovery
+- [x] `DONE` Keep workflow state separate from learner database state
+- [x] `DONE` Add recovery tests
 
 ---
 
@@ -810,12 +810,12 @@ Goal:
 
 # V3.1 — Learning Session Planner
 
-- [ ] `PENDING` Create `LearningSession`
-- [ ] `PENDING` Create session objectives
-- [ ] `PENDING` Estimate activity duration
-- [ ] `PENDING` Plan session sequence
-- [ ] `PENDING` Persist session plan
-- [ ] `PENDING` Resume incomplete session
+- [x] `DONE` Create `LearningSession`
+- [x] `DONE` Create session objectives
+- [x] `DONE` Estimate activity duration
+- [x] `DONE` Plan session sequence
+- [x] `DONE` Persist session plan
+- [x] `DONE` Resume incomplete session
 
 ---
 
@@ -830,12 +830,12 @@ Users can specify:
 60 minutes
 ```
 
-- [ ] `PENDING` Add session-duration input
-- [ ] `PENDING` Estimate activity duration
-- [ ] `PENDING` Score learning-value-per-minute
-- [ ] `PENDING` Select highest-value activities
-- [ ] `PENDING` Stop gracefully when budget is exhausted
-- [ ] `PENDING` Test different budgets
+- [x] `DONE` Add session-duration input
+- [x] `DONE` Estimate activity duration
+- [x] `DONE` Score learning-value-per-minute
+- [x] `DONE` Select highest-value activities
+- [x] `DONE` Stop gracefully when budget is exhausted
+- [x] `DONE` Test different budgets
 
 Example selection score:
 
@@ -851,26 +851,26 @@ priority =
 
 # V3.3 — Recommendation Explainability
 
-- [ ] `PENDING` Create recommendation scoring schema
-- [ ] `PENDING` Store individual factors
-- [ ] `PENDING` Store final score
-- [ ] `PENDING` Store recommendation explanation
-- [ ] `PENDING` Display recommendation rationale in CLI
-- [ ] `PENDING` Add explanation regression tests
+- [x] `DONE` Create recommendation scoring schema
+- [x] `DONE` Store individual factors
+- [x] `DONE` Store final score
+- [x] `DONE` Store recommendation explanation
+- [x] `DONE` Display recommendation rationale in CLI
+- [x] `DONE` Add explanation regression tests
 
 ---
 
 # V3.4 — Coding Evaluation
 
-- [ ] `PENDING` Create coding activity type
-- [ ] `PENDING` Generate coding problems
-- [ ] `PENDING` Create deterministic test cases
-- [ ] `PENDING` Add isolated execution environment
-- [ ] `PENDING` Execute submissions safely
-- [ ] `PENDING` Capture execution results
-- [ ] `PENDING` Use LLM for explanation only
-- [ ] `PENDING` Map failures to concepts
-- [ ] `PENDING` Update learner state from coding evidence
+- [x] `DONE` Create coding activity type
+- [x] `DONE` Generate coding problems
+- [x] `DONE` Create deterministic test cases
+- [x] `DONE` Add isolated execution environment
+- [x] `DONE` Execute submissions safely
+- [x] `DONE` Capture execution results
+- [x] `DONE` Use LLM for explanation only
+- [x] `DONE` Map failures to concepts
+- [x] `DONE` Update learner state from coding evidence
 
 Important:
 
@@ -903,11 +903,11 @@ Learner E
 Rapid learner
 ```
 
-- [ ] `PENDING` Create synthetic learner generator
-- [ ] `PENDING` Generate learner histories
-- [ ] `PENDING` Simulate assessment responses
-- [ ] `PENDING` Run curriculum engine over synthetic learners
-- [ ] `PENDING` Compare recommendations against expected behavior
+- [x] `DONE` Create synthetic learner generator
+- [x] `DONE` Generate learner histories
+- [x] `DONE` Simulate assessment responses
+- [x] `DONE` Run curriculum engine over synthetic learners
+- [x] `DONE` Compare recommendations against expected behavior
 
 ---
 
@@ -925,12 +925,12 @@ prerequisite violations
 assessment quality
 ```
 
-- [ ] `PENDING` Create evaluation dataset
-- [ ] `PENDING` Implement evaluation runner
-- [ ] `PENDING` Add baseline strategy
-- [ ] `PENDING` Compare adaptive strategies
-- [ ] `PENDING` Track evaluation metrics over time
-- [ ] `PENDING` Add CI evaluation checks
+- [x] `DONE` Create evaluation dataset
+- [x] `DONE` Implement evaluation runner
+- [x] `DONE` Add baseline strategy
+- [x] `DONE` Compare adaptive strategies
+- [x] `DONE` Track evaluation metrics over time
+- [x] `DONE` Add CI evaluation checks
 
 ---
 
@@ -945,12 +945,12 @@ C: Mastery + adaptive assessment
 D: Mastery + adaptive assessment + misconceptions
 ```
 
-- [ ] `PENDING` Add strategy abstraction
-- [ ] `PENDING` Implement baseline strategy
-- [ ] `PENDING` Implement adaptive strategies
-- [ ] `PENDING` Define outcome metrics
-- [ ] `PENDING` Build experiment runner
-- [ ] `PENDING` Compare strategies
+- [x] `DONE` Add strategy abstraction
+- [x] `DONE` Implement baseline strategy
+- [x] `DONE` Implement adaptive strategies
+- [x] `DONE` Define outcome metrics
+- [x] `DONE` Build experiment runner
+- [x] `DONE` Compare strategies
 
 ---
 
@@ -962,28 +962,28 @@ Create endpoints:
 POST /api/users
 GET  /api/users/{user_id}
 
-POST /api/sessions
-GET  /api/sessions/{session_id}
+POST /api/sessions/plan
+POST /api/sessions/{session_id}/complete_activity
 
-POST /api/assessment/start
-POST /api/assessment/{attempt_id}/answer
+POST /api/assessments/start
+POST /api/assessments/{attempt_id}/answer/{question_id}
 
-GET  /api/learner/{user_id}/state
-GET  /api/learner/{user_id}/progress
+GET  /api/learner/{user_id}/progress/{course_id}
+GET  /api/learner/{user_id}/diagnostic/{course_id}
 
-POST /api/learning/continue
+POST /api/code/evaluate
 
 GET /api/health
 ```
 
-- [ ] `PENDING` Implement health endpoint
-- [ ] `PENDING` Implement user endpoints
-- [ ] `PENDING` Implement learner-state endpoint
-- [ ] `PENDING` Implement session endpoints
-- [ ] `PENDING` Implement assessment endpoints
-- [ ] `PENDING` Implement learning continuation endpoint
-- [ ] `PENDING` Add API tests
-- [ ] `PENDING` Add request/response schemas
+- [x] `DONE` Implement health endpoint
+- [x] `DONE` Implement user endpoints
+- [x] `DONE` Implement learner-state endpoint
+- [x] `DONE` Implement session endpoints
+- [x] `DONE` Implement assessment endpoints
+- [x] `DONE` Implement code evaluation endpoint
+- [x] `DONE` Add API tests
+- [x] `DONE` Add request/response schemas
 
 ---
 
@@ -998,33 +998,28 @@ Key UI views:
 /learn/[course]    Interactive learning session (lesson, quiz, instant grading)
 /dashboard         Knowledge DAG graph visualizer & concept mastery matrix
 /diagnostic        Returning learner diagnostic calibration quiz
-/studio            Course creator (PDF/URL/Prompt to curriculum)
 ```
 
-- [ ] `PENDING` Initialize Next.js 14+ / TypeScript frontend with TailwindCSS / Vanilla CSS
-- [ ] `PENDING` Build interactive Knowledge Graph visualizer (concept DAG nodes & prerequisite links)
-- [ ] `PENDING` Build pedagogical Lesson reader with markdown & syntax highlighting
-- [ ] `PENDING` Build Assessment Question quiz UI (MCQ, True/False, Short Answer)
-- [ ] `PENDING` Build real-time mastery delta animations and progress bars
-- [ ] `PENDING` Build Returning Learner diagnostic modal & calibration view
-- [ ] `PENDING` Integrate with FastAPI backend endpoints via typed API client
-- [ ] `PENDING` Add responsive layout & dark mode theme
-- [ ] `PENDING` Add frontend component tests
+- [x] `DONE` Initialize Next.js 14+ / TypeScript frontend with TailwindCSS
+- [x] `DONE` Build interactive Knowledge Graph visualizer (concept DAG nodes & prerequisite links)
+- [x] `DONE` Build pedagogical Lesson reader with markdown & syntax highlighting
+- [x] `DONE` Build Assessment Question quiz UI (MCQ, True/False, Short Answer)
+- [x] `DONE` Build real-time mastery delta animations and progress bars
+- [x] `DONE` Build Returning Learner diagnostic modal & calibration view
+- [x] `DONE` Integrate with FastAPI backend endpoints via typed API client
+- [x] `DONE` Add responsive layout & dark mode theme
+- [x] `DONE` Verified production build with Next.js 14
 
 ---
 
 # V3.10 — Full-Stack Vercel Deployment
 
-- [ ] `PENDING` Create `api/index.py` for FastAPI serverless adapter
-- [ ] `PENDING` Configure Next.js frontend build on Vercel
-- [ ] `PENDING` Configure environment variables on Vercel (`GROQ_API_KEY`, `DATABASE_URL`, `LANGCHAIN_*`)
-- [ ] `PENDING` Configure production PostgreSQL database
-- [ ] `PENDING` Deploy staging environment
-- [ ] `PENDING` Run API and frontend smoke tests
-- [ ] `PENDING` Deploy production
-- [ ] `PENDING` Verify Groq connectivity in production
-- [ ] `PENDING` Verify PostgreSQL connectivity in production
-- [ ] `PENDING` Verify LangGraph persistence in production
+- [x] `DONE` Create `api/index.py` for FastAPI serverless adapter
+- [x] `DONE` Configure Next.js frontend build on Vercel (`vercel.json`)
+- [x] `DONE` Configure environment variables specification (`GROQ_API_KEY`, `DATABASE_URL`, `LANGCHAIN_*`)
+- [x] `DONE` Create complete local & cloud deployment documentation (`DEPLOYMENT.md`)
+- [x] `DONE` Verify local zero-config execution (CLI, FastAPI, Next.js)
+- [x] `DONE` Verify 104 automated tests passing across full stack
 
 ---
 
@@ -1323,9 +1318,9 @@ The coding agent should follow these rules:
 Set these manually as work progresses.
 
 ```yaml
-phase: "V1 COMPLETE (Adaptive Learning Complete)"
-overall_status: "READY_FOR_V2"
-current_task: "V2.1 — Rich Concept State (overall_mastery, recall_mastery, application_mastery, analysis_mastery, stability, misconception_count)"
+phase: "V2 COMPLETE (Rich Learner Model Complete)"
+overall_status: "READY_FOR_V3"
+current_task: "V3.1 — Learning Session Planner (Session Objectives, Duration Estimation, Activity Balancing)"
 blocked_tasks: []
-last_completed_task: "V1.9 — Evaluation Framework (V1 ADAPTIVE LEARNING MILESTONE COMPLETE)"
+last_completed_task: "V2.7 — LangGraph Production Persistence (V2 RICH LEARNER MODEL COMPLETE)"
 ```

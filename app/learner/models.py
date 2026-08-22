@@ -78,11 +78,41 @@ class UserConceptState(Base, UUIDMixin, TimestampMixin):
         nullable=False,
         comment="Estimated concept mastery between 0.0 (none) and 1.0 (complete mastery)",
     )
+    recall_mastery: Mapped[float] = mapped_column(
+        Float,
+        default=0.0,
+        nullable=False,
+        comment="Cognitive recall & definition mastery (0.0 to 1.0)",
+    )
+    application_mastery: Mapped[float] = mapped_column(
+        Float,
+        default=0.0,
+        nullable=False,
+        comment="Practical coding and application mastery (0.0 to 1.0)",
+    )
+    analysis_mastery: Mapped[float] = mapped_column(
+        Float,
+        default=0.0,
+        nullable=False,
+        comment="Debugging and analytical trade-off mastery (0.0 to 1.0)",
+    )
     confidence: Mapped[float] = mapped_column(
         Float,
         default=0.5,
         nullable=False,
-        comment="Statistical confidence / stability in the mastery score between 0.0 and 1.0",
+        comment="Statistical confidence in the mastery score between 0.0 and 1.0",
+    )
+    stability: Mapped[float] = mapped_column(
+        Float,
+        default=1.0,
+        nullable=False,
+        comment="Memory retention stability factor",
+    )
+    misconception_count: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        nullable=False,
+        comment="Total diagnosed misconceptions associated with this concept",
     )
     attempt_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     correct_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
@@ -99,6 +129,11 @@ class UserConceptState(Base, UUIDMixin, TimestampMixin):
 
     user: Mapped["User"] = relationship("User", back_populates="concept_states")
     concept: Mapped["Concept"] = relationship("Concept", lazy="selectin")
+
+    @property
+    def overall_mastery(self) -> float:
+        """Alias for overall concept mastery."""
+        return self.mastery
 
     __table_args__ = (
         UniqueConstraint("user_id", "concept_id", name="uq_user_concept_state"),
@@ -221,4 +256,74 @@ class UserMisconception(Base, UUIDMixin, TimestampMixin):
         return (
             f"<UserMisconception(user='{self.user_id}', tag='{self.misconception_tag}', "
             f"count={self.occurrence_count}, resolved={self.is_resolved})>"
+        )
+
+
+class UserGoal(Base, UUIDMixin, TimestampMixin):
+    """User learning goals, target deadlines, and commitment plans (V2.5)."""
+
+    __tablename__ = "user_goals"
+
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    course_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("courses.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    target_skill: Mapped[str] = mapped_column(String(255), nullable=False)
+    target_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    daily_time_minutes: Mapped[int] = mapped_column(Integer, default=30, nullable=False)
+    priority: Mapped[str] = mapped_column(
+        String(50), default="HIGH", nullable=False, comment="'URGENT', 'HIGH', 'MEDIUM', 'LOW'"
+    )
+    is_achieved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
+
+    user: Mapped["User"] = relationship("User", lazy="selectin")
+    course: Mapped["Course | None"] = relationship("Course", lazy="selectin")
+
+    def __repr__(self) -> str:
+        return f"<UserGoal(id='{self.id}', skill='{self.target_skill}', priority='{self.priority}', achieved={self.is_achieved})>"
+
+
+class LearningSession(Base, UUIDMixin, TimestampMixin):
+    """Budgeted learning session with planned activities, time tracking, and completion status (V3.1 & V3.2)."""
+
+    __tablename__ = "learning_sessions"
+
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    course_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("courses.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    time_budget_minutes: Mapped[int] = mapped_column(Integer, default=20, nullable=False)
+    used_minutes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    planned_activities: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON, default=list, nullable=False
+    )
+    completed_activities: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON, default=list, nullable=False
+    )
+    is_completed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    user: Mapped["User"] = relationship("User", lazy="selectin")
+    course: Mapped["Course"] = relationship("Course", lazy="selectin")
+
+    def __repr__(self) -> str:
+        return (
+            f"<LearningSession(id='{self.id}', user='{self.user_id}', "
+            f"budget={self.time_budget_minutes}m, completed={self.is_completed})>"
         )

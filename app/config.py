@@ -60,6 +60,14 @@ class Settings(BaseSettings):
     )
 
     # General Application Settings
+    app_name: str = Field(
+        default="Adaptive Learning Platform",
+        description="Application title name",
+    )
+    app_version: str = Field(
+        default="1.0.0",
+        description="Application semantic version",
+    )
     app_env: Literal["development", "testing", "staging", "production"] = Field(
         default="development",
         description="Current application execution environment",
@@ -68,6 +76,11 @@ class Settings(BaseSettings):
         default=True,
         description="Debug mode toggle",
     )
+
+    @property
+    def environment(self) -> str:
+        """Alias for app_env."""
+        return self.app_env
 
 
 @lru_cache

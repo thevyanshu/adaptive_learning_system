@@ -116,3 +116,9 @@ class CourseDetailResponse(CourseResponse):
     """API response model for full course details including topics and concepts."""
 
     topics: list[TopicResponse] = Field(default_factory=list)
+
+
+CourseResponseSchema = CourseResponse
+CourseDetailResponseSchema = CourseDetailResponse
+ConceptResponseSchema = ConceptResponse
+TopicResponseSchema = TopicResponse

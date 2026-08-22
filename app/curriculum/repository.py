@@ -146,7 +146,7 @@ class ConceptRepository:
             )
         )
         result = await self.session.execute(stmt)
-        return result.scalar_one_or_none()
+        return result.scalars().first()
 
     async def get_by_slug_in_course(self, course_id: str, concept_slug: str) -> Concept | None:
         """Retrieve concept by slug within a specific course."""

@@ -54,6 +54,17 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             await session.close()
 
 
+get_db_session = get_db
+
+
+async def init_db() -> None:
+    """Initialize database tables."""
+    from app.db.base import Base
+
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
+
 async def check_db_health() -> dict[str, str | float | bool]:
     """Perform a lightweight database health check query and return status and latency."""
     start_time = time.perf_counter()

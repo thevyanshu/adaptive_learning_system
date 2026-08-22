@@ -1,4 +1,4 @@
-"""Pedagogical content generation service delivering structured educational lessons with adaptive teaching strategies (V1.8)."""
+"""Pedagogical content generation service delivering structured educational lessons with personalized teaching context (V2.3)."""
 
 import logging
 from enum import Enum
@@ -26,7 +26,7 @@ def select_teaching_strategy(
     prior_misconceptions_count: int = 0,
 ) -> TeachingStrategy:
     """Select the optimal pedagogical strategy based on learner profile and misconception history."""
-    if prior_misconceptions_count >= 2:
+    if prior_misconceptions_count >= 1:
         return TeachingStrategy.WORKED_EXAMPLE
 
     if learner_mastery < 0.30:
@@ -45,6 +45,19 @@ def select_teaching_strategy(
         return TeachingStrategy.PRACTICE_FIRST
 
 
+class LearnerTeachingContext(BaseModel):
+    """Full pedagogical context provided to the teaching engine for personalized generation."""
+
+    concept_name: str
+    concept_description: str
+    overall_mastery: float = Field(ge=0.0, le=1.0, default=0.0)
+    recall_mastery: float = Field(ge=0.0, le=1.0, default=0.0)
+    application_mastery: float = Field(ge=0.0, le=1.0, default=0.0)
+    confidence: float = Field(ge=0.0, le=1.0, default=0.5)
+    active_misconceptions: list[str] = Field(default_factory=list)
+    preferred_strategy: TeachingStrategy | None = None
+
+
 LESSON_GENERATION_SYSTEM_PROMPT = """You are an expert computer science educator and tutor.
 Your goal is to teach computer science concepts clearly, intuitively, and engagingly.
 
@@ -53,10 +66,10 @@ Structure every lesson using the following pedagogical elements:
 2. Overview: An intuitive, plain-English explanation of why this concept exists and how it works.
 3. Code Example: A clean, runnable Python snippet demonstrating the concept in action with comments.
 4. Real-world Analogy: A memorable everyday analogy that grounds the abstract concept.
-5. Common Misconceptions: Pitfalls or beginner bugs to watch out for.
+5. Common Misconceptions: Pitfalls or beginner bugs to watch out for. Address diagnosed misconceptions explicitly if present.
 6. Key Takeaway: A single crisp takeaway sentence to remember.
 
-Tailor the depth and technical terminology to the learner's estimated mastery level (0.0=complete beginner, 0.5=intermediate, 0.8=advanced) and chosen teaching strategy.
+Tailor the depth and technical terminology to the learner's estimated mastery level and specific cognitive dimensions.
 """
 
 
@@ -81,13 +94,13 @@ class StructuredLessonSchema(BaseModel):
             f"## Overview\n{self.overview}\n\n"
             f"## Code in Action\n```python\n{self.code_example}\n```\n\n"
             f"## Intuition & Analogy\n> {self.analogy}\n\n"
-            f"## Common Pitfalls\n{self.common_misconceptions}\n\n"
+            f"## Common Pitfalls & Clarifications\n{self.common_misconceptions}\n\n"
             f"**Key Takeaway:** {self.key_takeaway}\n"
         )
 
 
 class ContentService:
-    """Service providing on-demand pedagogical lesson generation using Groq LLM with adaptive strategies."""
+    """Service providing on-demand pedagogical lesson generation using Groq LLM with personalized context."""
 
     def __init__(self, llm_client: GroqLLMClient | None = None) -> None:
         self.llm_client = llm_client or GroqLLMClient()
@@ -101,23 +114,44 @@ class ContentService:
         prior_misconceptions_count: int = 0,
         strategy_override: TeachingStrategy | None = None,
     ) -> StructuredLessonSchema:
-        """Generate a personalized, structured educational lesson with adaptive pedagogical strategy."""
-        strategy = strategy_override or select_teaching_strategy(
-            learner_mastery=learner_mastery,
-            learner_confidence=learner_confidence,
-            prior_misconceptions_count=prior_misconceptions_count,
+        """Generate a structured lesson with adaptive strategy."""
+        context = LearnerTeachingContext(
+            concept_name=concept_name,
+            concept_description=concept_description,
+            overall_mastery=learner_mastery,
+            confidence=learner_confidence,
+            preferred_strategy=strategy_override,
+        )
+        return await self.generate_personalized_lesson(context)
+
+    async def generate_personalized_lesson(
+        self,
+        context: LearnerTeachingContext,
+    ) -> StructuredLessonSchema:
+        """Generate a deeply personalized lesson addressing specific cognitive gaps and active misconceptions."""
+        strategy = context.preferred_strategy or select_teaching_strategy(
+            learner_mastery=context.overall_mastery,
+            learner_confidence=context.confidence,
+            prior_misconceptions_count=len(context.active_misconceptions),
+        )
+
+        misc_text = (
+            f"\nKnown Active Misconceptions to Address: {', '.join(context.active_misconceptions)}"
+            if context.active_misconceptions
+            else ""
         )
 
         prompt = (
-            f"Concept: {concept_name}\n"
-            f"Description: {concept_description}\n"
-            f"Learner Current Mastery: {learner_mastery:.2f} (0.0 to 1.0)\n"
-            f"Pedagogical Strategy: {strategy.value}\n\n"
-            f"Generate a complete, structured pedagogical lesson adhering to the '{strategy.value}' strategy."
+            f"Concept: {context.concept_name}\n"
+            f"Description: {context.concept_description}\n"
+            f"Learner Overall Mastery: {context.overall_mastery:.2f} (0.0 to 1.0)\n"
+            f"Recall Mastery: {context.recall_mastery:.2f} | Application Mastery: {context.application_mastery:.2f}\n"
+            f"Pedagogical Strategy: {strategy.value}{misc_text}\n\n"
+            f"Generate a personalized lesson addressing these specific learning parameters."
         )
 
         logger.info(
-            f"Generating pedagogical lesson for '{concept_name}' (strategy={strategy.value}, mastery={learner_mastery:.2f})..."
+            f"Generating personalized lesson for '{context.concept_name}' (strategy={strategy.value}, mastery={context.overall_mastery:.2f})..."
         )
 
         try:
@@ -133,11 +167,15 @@ class ContentService:
                 f"LLM lesson generation failed: {exc}. Using structured fallback template."
             )
             return StructuredLessonSchema(
-                title=f"Understanding {concept_name}",
-                overview=f"{concept_name} is a fundamental concept in Python: {concept_description}.",
-                code_example=f"# Example demonstrating {concept_name}\nprint('Learning {concept_name}')",
-                analogy=f"Think of {concept_name} as a fundamental building block in code architecture.",
-                common_misconceptions=f"Be careful with syntax and scope when working with {concept_name}.",
-                key_takeaway=f"{concept_name} enables clean, modular, and efficient programming.",
+                title=f"Understanding {context.concept_name}",
+                overview=f"{context.concept_name} is a fundamental concept in Python: {context.concept_description}.",
+                code_example=f"# Example demonstrating {context.concept_name}\nprint('Learning {context.concept_name}')",
+                analogy=f"Think of {context.concept_name} as a fundamental building block in code architecture.",
+                common_misconceptions=(
+                    f"Watch out for: {', '.join(context.active_misconceptions)}"
+                    if context.active_misconceptions
+                    else f"Be careful with syntax and scope when working with {context.concept_name}."
+                ),
+                key_takeaway=f"{context.concept_name} enables clean, modular, and efficient programming.",
                 strategy_used=strategy,
             )

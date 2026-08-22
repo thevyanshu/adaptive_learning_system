@@ -64,6 +64,14 @@ class UserConceptStateRepository:
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def get_by_user_and_concept(
+        self,
+        user_id: str,
+        concept_id: str,
+    ) -> UserConceptState | None:
+        """Alias for get(user_id, concept_id)."""
+        return await self.get(user_id, concept_id)
+
     async def get_or_create_neutral(self, user_id: str, concept_id: str) -> UserConceptState:
         """Retrieve existing concept state, or initialize and return a neutral state."""
         state = await self.get(user_id, concept_id)
@@ -100,6 +108,10 @@ class UserConceptStateRepository:
         )
         result = await self.session.execute(stmt)
         return result.scalars().all()
+
+    async def create(self, state: UserConceptState) -> UserConceptState:
+        """Create and persist new user concept state."""
+        return await self.save(state)
 
     async def save(self, state: UserConceptState) -> UserConceptState:
         """Persist or update state."""

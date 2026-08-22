@@ -9,7 +9,14 @@ from app.learner.mastery import (
     derive_concept_status,
     evaluate_mastery_step,
 )
-from app.learner.models import LearningEvent, User, UserConceptState
+from app.learner.models import (
+    LearningEvent,
+    LearningSession,
+    User,
+    UserConceptState,
+    UserGoal,
+    UserMisconception,
+)
 from app.learner.repository import (
     LearningEventRepository,
     UserConceptStateRepository,

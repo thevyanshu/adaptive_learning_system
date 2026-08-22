@@ -1,4 +1,4 @@
-"""Concept recommendation engine with structured, explainable decision factors and prerequisite safety (V1.4)."""
+"""Concept recommendation engine with structured, explainable decision factors, prerequisite safety, and goal awareness (V2.5 & V2.6)."""
 
 import logging
 
@@ -6,8 +6,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.curriculum.models import Concept
 from app.curriculum.repository import ConceptRepository
+from app.learner.goals import GoalService
 from app.learner.models import UserConceptState
 
 logger = logging.getLogger(__name__)
@@ -32,11 +32,12 @@ class RecommendationReasonSchema(BaseModel):
 
 
 class ConceptRecommender:
-    """Computes ranked concept recommendations with explainable multi-factor justifications and prerequisite safety."""
+    """Computes ranked concept recommendations with explainable multi-factor justifications, cross-course transfer, and goal awareness."""
 
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
         self.concept_repo = ConceptRepository(session)
+        self.goal_service = GoalService(session)
 
     async def recommend_concepts(
         self,
@@ -44,20 +45,16 @@ class ConceptRecommender:
         course_id: str,
         limit: int = 5,
     ) -> list[RecommendationReasonSchema]:
-        """Rank and return concepts with structured explainable reasons and strict prerequisite safety."""
+        """Rank and return concepts with structured explainable reasons, cross-course prerequisites, and goal urgency."""
         all_concepts = await self.concept_repo.list_by_course(course_id)
 
-        # Query user states in this course
-        state_stmt = (
-            select(UserConceptState)
-            .join(Concept, UserConceptState.concept_id == Concept.id)
-            .where(
-                UserConceptState.user_id == user_id,
-                Concept.topic.has(course_id=course_id),
-            )
-        )
+        # 1. Query ALL user concept states (enabling cross-course prerequisite knowledge transfer)
+        state_stmt = select(UserConceptState).where(UserConceptState.user_id == user_id)
         state_res = await self.session.execute(state_stmt)
         states_by_concept = {s.concept_id: s for s in state_res.scalars().all()}
+
+        # 2. Query active user goals
+        active_goals = await self.goal_service.list_active_goals(user_id, course_id)
 
         recommendations: list[RecommendationReasonSchema] = []
 
@@ -75,7 +72,7 @@ class ConceptRecommender:
             score = 0.0
             is_blocked = False
 
-            # 1. Prerequisite Readiness Factor
+            # Prerequisite Readiness Factor (supports cross-course prerequisites)
             prereqs = concept.prerequisites
             if not prereqs:
                 reasons.append("prerequisite importance=foundational (no prereqs)")
@@ -98,11 +95,11 @@ class ConceptRecommender:
                     reasons.append("prerequisite importance=high (all satisfied)")
                     score += 0.35
 
-            # 2. Mastery Gap Factor
+            # Mastery Gap Factor
             reasons.append(f"mastery={mastery:.2f}")
             score += (1.0 - mastery) * 0.35
 
-            # 3. Assessment Weakness / Review Factor
+            # Assessment Weakness / Review Factor
             recent_weakness = False
             if status == "needs_review":
                 reasons.append("recent assessment weakness=true")
@@ -116,7 +113,18 @@ class ConceptRecommender:
             else:
                 reasons.append("recent assessment weakness=false")
 
-            # 4. Determine Priority Level and Penalize if Blocked
+            # Goal Alignment & Deadline Urgency Boost
+            for goal in active_goals:
+                if (
+                    goal.target_skill.lower() in concept.name.lower()
+                    or goal.target_skill.lower() in concept.slug.lower()
+                ):
+                    urgency_boost = self.goal_service.compute_goal_urgency_boost(goal)
+                    score += urgency_boost
+                    reasons.append(f"aligned_with_goal: {goal.target_skill} (+{urgency_boost:.2f})")
+                    break
+
+            # Determine Priority Level and Penalize if Blocked
             if is_blocked:
                 priority = "BLOCKED"
                 score = min(0.20, score)
@@ -136,7 +144,7 @@ class ConceptRecommender:
                     )
                 elif not prereqs:
                     summary = f"'{concept.name}' is an essential foundational concept."
-                elif score >= 0.75:
+                elif score >= 0.70:
                     summary = f"High priority: Prerequisites for '{concept.name}' are met and mastery is {int(mastery * 100)}%."
                 else:
                     topic_name = concept.topic.name if concept.topic else "curriculum"
@@ -155,6 +163,6 @@ class ConceptRecommender:
                 )
             )
 
-        # Sort recommendations by score descending (unblocked high priority first)
+        # Sort recommendations by score descending
         recommendations.sort(key=lambda r: r.score, reverse=True)
         return recommendations[:limit]

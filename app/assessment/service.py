@@ -262,6 +262,9 @@ class AssessmentService:
         await self.session.commit()
         return created_attempt, questions
 
+    # Alias for API compatibility
+    start_assessment = start_assessment_session
+
     async def submit_question_answer(
         self,
         assessment_attempt_id: str,
