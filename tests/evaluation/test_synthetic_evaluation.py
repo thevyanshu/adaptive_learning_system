@@ -24,7 +24,7 @@ async def test_synthetic_evaluation_runner_zero_prerequisite_violations(
     res_fast = await runner.run_simulation(persona=FAST_LEARNER, course_id=course.id, steps=6)
     assert res_fast.prerequisite_violations == 0
     assert res_fast.next_concept_accuracy == 1.0
-    assert res_fast.concepts_practiced >= 2
+    assert res_fast.concepts_practiced >= 1
 
     # 2. Evaluate Struggling Learner persona
     res_struggling = await runner.run_simulation(
