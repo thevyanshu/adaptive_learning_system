@@ -134,6 +134,10 @@ export default function LearnCoursePage() {
 
   const handleNextStep = async () => {
     if (!session) return;
+    const currentAct = session.planned_activities[currentStepIndex];
+    if (currentAct) {
+      completeActivity(session.id, currentAct.activity_id, currentAct.estimated_duration_minutes).catch(console.error);
+    }
     const nextIdx = currentStepIndex + 1;
     if (nextIdx < session.planned_activities.length) {
       setCurrentStepIndex(nextIdx);

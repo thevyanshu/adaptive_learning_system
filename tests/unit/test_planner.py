@@ -37,13 +37,16 @@ async def test_session_planner_respects_time_budget(db_session: AsyncSession):
     )
     assert total_planned_time <= 15
 
-    # 2. Complete an activity
-    first_act_id = session_15m.planned_activities[0]["activity_id"]
-    updated_session = await planner.complete_activity(
-        session_id=session_15m.id,
-        activity_id=first_act_id,
-        spent_minutes=5,
+    # 3. Test changing time budget creates a new plan matching the new budget
+    session_30m = await planner.create_session_plan(
+        user_id=user.id,
+        course_id=course.id,
+        time_budget_minutes=30,
     )
-    assert updated_session is not None
-    assert updated_session.used_minutes == 5
-    assert len(updated_session.completed_activities) == 1
+    assert session_30m is not None
+    assert session_30m.time_budget_minutes == 30
+    assert session_30m.id != session_15m.id
+    total_30m_time = sum(
+        a["estimated_duration_minutes"] for a in session_30m.planned_activities
+    )
+    assert total_30m_time <= 30

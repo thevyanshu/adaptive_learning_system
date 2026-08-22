@@ -69,13 +69,18 @@ class SessionPlannerService:
         time_budget_minutes: int = 20,
     ) -> LearningSession:
         """Generate a time-budgeted sequence of highest-value learning activities."""
-        # 1. Check for existing active session to resume
+        # 1. Check for existing active session to resume IF it matches requested budget
         active = await self.get_active_session(user_id, course_id)
         if active:
-            return active
+            if active.time_budget_minutes == time_budget_minutes:
+                return active
+            # If learner explicitly selects a different budget, archive previous active session
+            active.is_completed = True
+            await self.session.flush()
 
-        # 2. Query recommended concepts
-        recs = await self.recommender.recommend_concepts(user_id, course_id, limit=5)
+        # 2. Query recommended concepts with sufficient limit for larger budgets
+        rec_limit = max(10, time_budget_minutes // 3)
+        recs = await self.recommender.recommend_concepts(user_id, course_id, limit=rec_limit)
         unblocked_recs = [r for r in recs if not r.is_blocked]
 
         # 3. Query user concept states
