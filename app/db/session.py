@@ -12,21 +12,44 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 from app.config import settings
 
 logger = logging.getLogger(__name__)
 
 
 def normalize_db_url(url: str) -> str:
-    """Normalize PostgreSQL database URL for asyncpg."""
+    """Normalize PostgreSQL database URL specifically for asyncpg and Neon."""
+    if not url:
+        return url
+
+    # 1. Replace driver protocol with asyncpg
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql+asyncpg://", 1)
     elif url.startswith("postgresql://") and not url.startswith("postgresql+asyncpg://"):
         url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
-    
-    # asyncpg expects ssl= or sslmode=
-    if "sslmode=require" in url:
-        url = url.replace("sslmode=require", "ssl=require")
+
+    parsed = urlparse(url)
+    if "postgresql" in parsed.scheme:
+        query_params = parse_qs(parsed.query)
+
+        # 2. Strip parameters unsupported by asyncpg
+        query_params.pop("channel_binding", None)
+        query_params.pop("sslmode", None)
+
+        # 3. asyncpg accepts ssl=require
+        query_params["ssl"] = ["require"]
+
+        new_query = urlencode(query_params, doseq=True)
+        url = urlunparse((
+            parsed.scheme,
+            parsed.netloc,
+            parsed.path,
+            parsed.params,
+            new_query,
+            parsed.fragment,
+        ))
+
     return url
 
 
@@ -77,11 +100,36 @@ get_db_session = get_db
 
 
 async def init_db() -> None:
-    """Initialize database tables."""
+    """Initialize database tables and automatically seed foundational data if empty."""
     from app.db.base import Base
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+    # Check if database is empty and auto-seed course & questions
+    try:
+        from pathlib import Path
+        from app.curriculum.service import CurriculumService
+        from app.assessment.service import QuestionService
+        from app.curriculum.repository import CourseRepository
+
+        async with async_session_factory() as session:
+            course_repo = CourseRepository(session)
+            existing = await course_repo.list_all(limit=1)
+            if not existing:
+                logger.info("Empty database detected on startup. Auto-seeding foundational course & questions...")
+                course_file = Path("data") / "courses" / "python.yaml"
+                questions_file = Path("data") / "questions" / "python_questions.yaml"
+                if course_file.exists():
+                    curr_svc = CurriculumService(session)
+                    await curr_svc.ingest_course_from_file(course_file)
+                if questions_file.exists():
+                    q_svc = QuestionService(session)
+                    await q_svc.ingest_questions_from_file(questions_file)
+                await session.commit()
+                logger.info("Auto-seeding completed successfully.")
+    except Exception as exc:
+        logger.warning(f"Auto-seeding skipped or encountered non-fatal error: {exc}")
 
 
 async def check_db_health() -> dict[str, str | float | bool]:
