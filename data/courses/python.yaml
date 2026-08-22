@@ -1,0 +1,131 @@
+name: "Python Fundamentals"
+slug: "python-fundamentals"
+description: "A comprehensive foundational course covering core Python syntax, control structures, functions, OOP, and error handling."
+version: "1.0.0"
+
+topics:
+  - name: "Python Basics"
+    slug: "python-basics"
+    description: "Core syntax, variable assignment, and primary data types."
+    order_index: 0
+    concepts:
+      - name: "Variables"
+        slug: "variables"
+        description: "Storing, reassigning, and referencing data in memory using identifiers."
+        difficulty: 0.15
+        order_index: 0
+        prerequisites: []
+
+      - name: "Data Types"
+        slug: "data-types"
+        description: "Primitive and compound data structures including integers, floats, strings, booleans, lists, and dicts."
+        difficulty: 0.25
+        order_index: 1
+        prerequisites:
+          - "variables"
+
+  - name: "Control Flow"
+    slug: "control-flow"
+    description: "Decision making and repetition constructs."
+    order_index: 1
+    concepts:
+      - name: "Conditionals"
+        slug: "conditionals"
+        description: "Branching execution paths using if, elif, and else statements with boolean logic."
+        difficulty: 0.30
+        order_index: 0
+        prerequisites:
+          - "variables"
+          - "data-types"
+
+      - name: "Loops"
+        slug: "loops"
+        description: "Iterating over sequences and repeating code blocks using for and while loops."
+        difficulty: 0.40
+        order_index: 1
+        prerequisites:
+          - "conditionals"
+
+  - name: "Functions & Modular Code"
+    slug: "functions-modular-code"
+    description: "Encapsulating reusable logic into callable blocks."
+    order_index: 2
+    concepts:
+      - name: "Functions"
+        slug: "functions"
+        description: "Defining and invoking reusable blocks of logic with def keyword."
+        difficulty: 0.40
+        order_index: 0
+        prerequisites:
+          - "variables"
+          - "data-types"
+
+      - name: "Arguments"
+        slug: "arguments"
+        description: "Passing data into functions via positional, keyword, default, and variable arguments (*args, **kwargs)."
+        difficulty: 0.45
+        order_index: 1
+        prerequisites:
+          - "functions"
+
+      - name: "Return Values"
+        slug: "return-values"
+        description: "Returning computation results from functions back to the caller using return statements."
+        difficulty: 0.45
+        order_index: 2
+        prerequisites:
+          - "functions"
+
+  - name: "Object-Oriented Programming"
+    slug: "object-oriented-programming"
+    description: "Modeling entities with state and behavior using classes and objects."
+    order_index: 3
+    concepts:
+      - name: "Classes"
+        slug: "classes"
+        description: "Blueprints for creating objects, defining attributes and methods with __init__."
+        difficulty: 0.60
+        order_index: 0
+        prerequisites:
+          - "functions"
+          - "arguments"
+          - "return-values"
+
+      - name: "Objects"
+        slug: "objects"
+        description: "Instantiating class instances, accessing attributes, and executing instance methods."
+        difficulty: 0.60
+        order_index: 1
+        prerequisites:
+          - "classes"
+
+      - name: "Inheritance"
+        slug: "inheritance"
+        description: "Deriving child classes from parent classes to reuse and extend functionality using super()."
+        difficulty: 0.70
+        order_index: 2
+        prerequisites:
+          - "classes"
+          - "objects"
+
+      - name: "Polymorphism"
+        slug: "polymorphism"
+        description: "Using unified interfaces across different data types and class hierarchies via method overriding and duck typing."
+        difficulty: 0.75
+        order_index: 3
+        prerequisites:
+          - "inheritance"
+
+  - name: "Error Handling"
+    slug: "error-handling"
+    description: "Gracefully intercepting and managing runtime exceptions."
+    order_index: 4
+    concepts:
+      - name: "Exceptions"
+        slug: "exceptions"
+        description: "Catching, raising, and handling runtime errors with try, except, else, and finally blocks."
+        difficulty: 0.55
+        order_index: 0
+        prerequisites:
+          - "conditionals"
+          - "functions"
