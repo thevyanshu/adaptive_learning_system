@@ -1,4 +1,4 @@
-"""Pydantic schemas and enums for questions, validation, and generation."""
+"""Pydantic schemas and enums for questions, evaluation, generation, and assessment sessions."""
 
 from datetime import datetime
 from enum import StrEnum
@@ -135,3 +135,84 @@ class QuestionFilterSchema(BaseModel):
     min_difficulty: float = Field(default=0.0, ge=0.0, le=1.0)
     max_difficulty: float = Field(default=1.0, ge=0.0, le=1.0)
     limit: int = Field(default=20, ge=1, le=100)
+
+
+class EvaluationResult(BaseModel):
+    """Unified result of an answer evaluation."""
+
+    is_correct: bool
+    score: float = Field(ge=0.0, le=1.0, description="Normalized score 0.0 to 1.0")
+    feedback: str = Field(description="Educational feedback on the answer")
+    eval_method: str = Field(description="'deterministic' or 'llm'")
+
+
+class ShortAnswerEvaluationSchema(BaseModel):
+    """Structured output schema for LLM semantic short-answer evaluation."""
+
+    is_correct: bool = Field(description="Whether the user's answer is conceptually accurate")
+    confidence: float = Field(
+        ge=0.0,
+        le=1.0,
+        description="LLM evaluator confidence in this verdict",
+    )
+    explanation: str = Field(
+        description="Concise educational feedback explaining why the answer is correct or incorrect",
+    )
+
+
+class AnswerSubmissionSchema(BaseModel):
+    """Schema for submitting an answer to an assessment question."""
+
+    question_id: str
+    user_answer: str = Field(min_length=1, description="Learner's response")
+    response_time_ms: float = Field(default=0.0, ge=0.0, description="Time taken in milliseconds")
+
+
+class QuestionAttemptResponseSchema(BaseModel):
+    """Schema for returning question attempt record."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    assessment_attempt_id: str
+    question_id: str
+    concept_id: str
+    user_answer: str
+    is_correct: bool
+    score: float
+    difficulty: float
+    response_time_ms: float
+    feedback: str
+    eval_method: str
+    created_at: datetime
+
+
+class AssessmentAttemptResponseSchema(BaseModel):
+    """Schema for returning assessment attempt state."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    user_id: str
+    course_id: str
+    status: str
+    score: float
+    total_questions: int
+    correct_questions: int
+    started_at: datetime
+    completed_at: datetime | None
+    question_attempts: list[QuestionAttemptResponseSchema] = Field(default_factory=list)
+
+
+class AssessmentSummarySchema(BaseModel):
+    """Final assessment summary report."""
+
+    attempt_id: str
+    user_id: str
+    course_id: str
+    status: str
+    total_questions: int
+    correct_questions: int
+    score_percentage: float
+    duration_seconds: float
+    attempts: list[QuestionAttemptResponseSchema]

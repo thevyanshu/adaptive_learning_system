@@ -1,19 +1,25 @@
-"""SQLAlchemy models for questions and question-concept mappings."""
+"""SQLAlchemy models for questions, question-concept mappings, and assessment attempts."""
+
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     JSON,
     Boolean,
     CheckConstraint,
+    DateTime,
     Float,
     ForeignKey,
+    Integer,
     String,
     Text,
     UniqueConstraint,
+    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.curriculum.models import Concept
+from app.curriculum.models import Concept, Course
 from app.db.base import Base, TimestampMixin, UUIDMixin
+from app.learner.models import User
 
 
 class Question(Base, UUIDMixin, TimestampMixin):
@@ -97,4 +103,124 @@ class QuestionConcept(Base, UUIDMixin, TimestampMixin):
     def __repr__(self) -> str:
         return (
             f"<QuestionConcept(question_id='{self.question_id}', concept_id='{self.concept_id}')>"
+        )
+
+
+class AssessmentAttempt(Base, UUIDMixin, TimestampMixin):
+    """Tracks a learner's full assessment test session across selected concepts."""
+
+    __tablename__ = "assessment_attempts"
+
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    course_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("courses.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    status: Mapped[str] = mapped_column(
+        String(50),
+        default="in_progress",
+        nullable=False,
+        index=True,
+        comment="'in_progress', 'completed'",
+    )
+    score: Mapped[float] = mapped_column(
+        Float,
+        default=0.0,
+        nullable=False,
+        comment="Overall score percentage between 0.0 and 1.0",
+    )
+    total_questions: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    correct_questions: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        server_default=func.now(),
+        nullable=False,
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    user: Mapped["User"] = relationship("User", lazy="selectin")
+    course: Mapped["Course"] = relationship("Course", lazy="selectin")
+    question_attempts: Mapped[list["QuestionAttempt"]] = relationship(
+        "QuestionAttempt",
+        back_populates="assessment_attempt",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<AssessmentAttempt(id='{self.id}', user='{self.user_id}', "
+            f"score={self.score:.2f}, status='{self.status}')>"
+        )
+
+
+class QuestionAttempt(Base, UUIDMixin):
+    """Records an individual question response, verdict, and timing within an assessment session."""
+
+    __tablename__ = "question_attempts"
+
+    assessment_attempt_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("assessment_attempts.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    question_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("questions.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    concept_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("concepts.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_answer: Mapped[str] = mapped_column(Text, nullable=False)
+    is_correct: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    score: Mapped[float] = mapped_column(
+        Float,
+        default=1.0,
+        nullable=False,
+        comment="Normalized score for this question (0.0 to 1.0)",
+    )
+    difficulty: Mapped[float] = mapped_column(Float, default=0.5, nullable=False)
+    response_time_ms: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    feedback: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    eval_method: Mapped[str] = mapped_column(
+        String(50),
+        default="deterministic",
+        nullable=False,
+        comment="'deterministic' or 'llm'",
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        server_default=func.now(),
+        nullable=False,
+        index=True,
+    )
+
+    assessment_attempt: Mapped["AssessmentAttempt"] = relationship(
+        "AssessmentAttempt", back_populates="question_attempts"
+    )
+    question: Mapped["Question"] = relationship("Question", lazy="selectin")
+    concept: Mapped["Concept"] = relationship("Concept", lazy="selectin")
+
+    def __repr__(self) -> str:
+        return (
+            f"<QuestionAttempt(id='{self.id}', question_id='{self.question_id}', "
+            f"correct={self.is_correct})>"
         )

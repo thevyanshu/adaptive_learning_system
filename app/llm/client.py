@@ -113,12 +113,17 @@ class GroqLLMService:
     async def generate_structured(
         self,
         prompt: str,
-        schema: type[T],
+        schema: type[T] | None = None,
         system_prompt: str | None = None,
+        response_model: type[T] | None = None,
     ) -> T:
         """Generate structured output validated against a Pydantic schema."""
+        target_schema = schema or response_model
+        if target_schema is None:
+            raise ValueError("Either 'schema' or 'response_model' must be provided")
+
         messages = self._build_messages(prompt, system_prompt)
-        structured_llm = self.llm.with_structured_output(schema)
+        structured_llm = self.llm.with_structured_output(target_schema)
 
         @retry(
             reraise=True,
@@ -129,12 +134,12 @@ class GroqLLMService:
         )
         async def _invoke_structured() -> T:
             result = await structured_llm.ainvoke(messages)
-            if isinstance(result, schema):
+            if isinstance(result, target_schema):
                 return result
             if isinstance(result, dict):
-                return schema.model_validate(result)
+                return target_schema.model_validate(result)
             raise LLMStructuredOutputError(
-                f"Expected {schema.__name__} instance or dict, got {type(result)}"
+                f"Expected {target_schema.__name__} instance or dict, got {type(result)}"
             )
 
         try:
@@ -142,7 +147,7 @@ class GroqLLMService:
         except Exception as exc:
             logger.error(f"Groq LLM structured generation failed: {exc}")
             raise LLMStructuredOutputError(
-                f"Failed to generate structured output for {schema.__name__}: {exc}"
+                f"Failed to generate structured output for {target_schema.__name__}: {exc}"
             ) from exc
 
 

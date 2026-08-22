@@ -1,4 +1,4 @@
-"""Repository layer for Question and QuestionConcept persistence."""
+"""Repository layer for Question, AssessmentAttempt, and QuestionAttempt persistence."""
 
 from collections.abc import Sequence
 
@@ -6,7 +6,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.assessment.models import Question, QuestionConcept
+from app.assessment.models import (
+    AssessmentAttempt,
+    Question,
+    QuestionAttempt,
+    QuestionConcept,
+)
 from app.curriculum.models import Concept, Topic
 
 
@@ -114,3 +119,80 @@ class QuestionRepository:
         stmt = select(func.count(Question.id)).where(Question.is_active.is_(True))
         result = await self.session.execute(stmt)
         return result.scalar_one() or 0
+
+
+class AssessmentAttemptRepository:
+    """Repository managing AssessmentAttempt test sessions."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def create(self, attempt: AssessmentAttempt) -> AssessmentAttempt:
+        """Persist a new assessment attempt session."""
+        self.session.add(attempt)
+        await self.session.flush()
+        return attempt
+
+    async def get_by_id(self, attempt_id: str) -> AssessmentAttempt | None:
+        """Retrieve assessment attempt session by ID with question attempts."""
+        stmt = (
+            select(AssessmentAttempt)
+            .where(AssessmentAttempt.id == attempt_id)
+            .options(
+                selectinload(AssessmentAttempt.question_attempts).selectinload(
+                    QuestionAttempt.question
+                ),
+                selectinload(AssessmentAttempt.question_attempts).selectinload(
+                    QuestionAttempt.concept
+                ),
+            )
+        )
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def list_for_user(
+        self,
+        user_id: str,
+        limit: int = 20,
+    ) -> Sequence[AssessmentAttempt]:
+        """List assessment attempts for a user."""
+        stmt = (
+            select(AssessmentAttempt)
+            .where(AssessmentAttempt.user_id == user_id)
+            .order_by(AssessmentAttempt.started_at.desc())
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return result.scalars().all()
+
+    async def save(self, attempt: AssessmentAttempt) -> AssessmentAttempt:
+        """Update and persist attempt."""
+        self.session.add(attempt)
+        await self.session.flush()
+        return attempt
+
+
+class QuestionAttemptRepository:
+    """Repository managing individual question submission records."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def create(self, attempt: QuestionAttempt) -> QuestionAttempt:
+        """Persist a question submission attempt."""
+        self.session.add(attempt)
+        await self.session.flush()
+        return attempt
+
+    async def list_for_assessment(
+        self,
+        assessment_attempt_id: str,
+    ) -> Sequence[QuestionAttempt]:
+        """List all question responses for an assessment attempt."""
+        stmt = (
+            select(QuestionAttempt)
+            .where(QuestionAttempt.assessment_attempt_id == assessment_attempt_id)
+            .order_by(QuestionAttempt.created_at.asc())
+        )
+        result = await self.session.execute(stmt)
+        return result.scalars().all()

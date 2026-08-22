@@ -15,6 +15,11 @@ class MasteryUpdateResult:
     evidence_score: float
     delta_mastery: float
 
+    @property
+    def previous_mastery(self) -> float:
+        """Computed previous mastery before this update."""
+        return round(self.new_mastery - self.delta_mastery, 3)
+
 
 def clamp(val: float, min_val: float = 0.0, max_val: float = 1.0) -> float:
     """Clamp a floating point value between min_val and max_val."""

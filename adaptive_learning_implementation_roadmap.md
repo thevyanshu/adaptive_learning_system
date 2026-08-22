@@ -309,31 +309,31 @@ AssessmentAttempt
 QuestionAttempt
 ```
 
-- [ ] `IN_PROGRESS` Create assessment entities
-- [ ] `IN_PROGRESS` Record selected questions
-- [ ] `IN_PROGRESS` Record user answers
-- [ ] `IN_PROGRESS` Record correctness
-- [ ] `IN_PROGRESS` Record response time
-- [ ] `IN_PROGRESS` Record confidence where applicable
-- [ ] `IN_PROGRESS` Link attempts to concepts
+- [x] `DONE` Create assessment entities
+- [x] `DONE` Record selected questions
+- [x] `DONE` Record user answers
+- [x] `DONE` Record correctness
+- [x] `DONE` Record response time
+- [x] `DONE` Record confidence where applicable
+- [x] `DONE` Link attempts to concepts
 
 ## 5.2 Deterministic Question Selection
 
-- [ ] `IN_PROGRESS` Select questions by concept
-- [ ] `IN_PROGRESS` Select questions by difficulty
-- [ ] `IN_PROGRESS` Avoid immediate duplicate questions
-- [ ] `IN_PROGRESS` Prefer concepts with insufficient evidence
-- [ ] `IN_PROGRESS` Prefer concepts selected for current session
-- [ ] `IN_PROGRESS` Add question-selection tests
+- [x] `DONE` Select questions by concept
+- [x] `DONE` Select questions by difficulty
+- [x] `DONE` Avoid immediate duplicate questions
+- [x] `DONE` Prefer concepts with insufficient evidence
+- [x] `DONE` Prefer concepts selected for current session
+- [x] `DONE` Add question-selection tests
 
 ## 5.3 Assessment Evaluation
 
-- [ ] `IN_PROGRESS` Evaluate MCQ deterministically
-- [ ] `IN_PROGRESS` Evaluate true/false deterministically
-- [ ] `IN_PROGRESS` Implement short-answer evaluation using LLM
-- [ ] `IN_PROGRESS` Normalize evaluation output
-- [ ] `IN_PROGRESS` Separate correctness from explanation generation
-- [ ] `IN_PROGRESS` Update mastery from assessment evidence
+- [x] `DONE` Evaluate MCQ deterministically
+- [x] `DONE` Evaluate true/false deterministically
+- [x] `DONE` Implement short-answer evaluation using LLM
+- [x] `DONE` Normalize evaluation output
+- [x] `DONE` Separate correctness from explanation generation
+- [x] `DONE` Update mastery from assessment evidence
 
 ---
 
@@ -359,23 +359,23 @@ Update Learner State
 Continue / Finish
 ```
 
-- [ ] `PENDING` Define LangGraph state schema
-- [ ] `PENDING` Implement `load_learner_state` node
-- [ ] `PENDING` Implement `select_concept` node
-- [ ] `PENDING` Implement `teach` node
-- [ ] `PENDING` Implement `assess` node
-- [ ] `PENDING` Implement `update_learner_state` node
-- [ ] `PENDING` Implement terminal/continue routing
-- [ ] `PENDING` Add graph-level tests
+- [ ] `IN_PROGRESS` Define LangGraph state schema
+- [ ] `IN_PROGRESS` Implement `load_learner_state` node
+- [ ] `IN_PROGRESS` Implement `select_concept` node
+- [ ] `IN_PROGRESS` Implement `teach` node
+- [ ] `IN_PROGRESS` Implement `assess` node
+- [ ] `IN_PROGRESS` Implement `update_learner_state` node
+- [ ] `IN_PROGRESS` Implement terminal/continue routing
+- [ ] `IN_PROGRESS` Add graph-level tests
 
 ## 6.2 Node Responsibility Rules
 
-- [ ] `PENDING` Keep learner-state calculations deterministic
-- [ ] `PENDING` Keep concept selection deterministic
-- [ ] `PENDING` Use LLM for teaching/content generation
-- [ ] `PENDING` Use LLM for free-form answer interpretation where necessary
-- [ ] `PENDING` Do not let the LLM directly overwrite mastery values
-- [ ] `PENDING` Ensure all important decisions are explainable
+- [ ] `IN_PROGRESS` Keep learner-state calculations deterministic
+- [ ] `IN_PROGRESS` Keep concept selection deterministic
+- [ ] `IN_PROGRESS` Use LLM for teaching/content generation
+- [ ] `IN_PROGRESS` Use LLM for free-form answer interpretation where necessary
+- [ ] `IN_PROGRESS` Do not let the LLM directly overwrite mastery values
+- [ ] `IN_PROGRESS` Ensure all important decisions are explainable
 
 ---
 
@@ -1256,9 +1256,9 @@ The coding agent should follow these rules:
 Set these manually as work progresses.
 
 ```yaml
-phase: "PHASE 5"
+phase: "PHASE 6"
 overall_status: "IN_PROGRESS"
-current_task: "PHASE 5 — MVP: Assessment Engine (5.1 Assessment Model, 5.2 Deterministic Question Selection, 5.3 Assessment Session Service, 5.4 CLI Assessment Flow)"
+current_task: "PHASE 6 — MVP: LangGraph Learning Workflow (6.1 Main Graph, 6.2 Pedagogical Agents, 6.3 State Reducer)"
 blocked_tasks: []
-last_completed_task: "PHASE 4 — MVP: Question Bank"
+last_completed_task: "PHASE 5 — MVP: Assessment Engine"
 ```

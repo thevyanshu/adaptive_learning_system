@@ -127,9 +127,19 @@ class Concept(Base, UUIDMixin, TimestampMixin):
         ]
 
     @property
+    def prerequisites(self) -> list["Concept"]:
+        """Alias for direct_prerequisites."""
+        return self.direct_prerequisites
+
+    @property
     def direct_dependents(self) -> list["Concept"]:
         """Return the list of direct dependent Concept objects."""
         return [assoc.concept for assoc in self.dependent_associations if assoc.concept]
+
+    @property
+    def difficulty(self) -> float:
+        """Alias for difficulty_estimate."""
+        return self.difficulty_estimate
 
     def __repr__(self) -> str:
         return (
