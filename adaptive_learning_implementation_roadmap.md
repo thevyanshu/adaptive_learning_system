@@ -149,10 +149,10 @@ python scripts/ingest_course.py python.yaml
 
 ## 2.1 User
 
-- [ ] `PENDING` Create `User` entity
-- [ ] `PENDING` Implement basic user creation
-- [ ] `PENDING` Implement user lookup
-- [ ] `PENDING` Add CLI user selection/creation
+- [x] `DONE` Create `User` entity
+- [x] `DONE` Implement basic user creation
+- [x] `DONE` Implement user lookup
+- [x] `DONE` Add CLI user selection/creation
 
 ## 2.2 User Concept State
 
@@ -172,22 +172,22 @@ last_learned_at
 status
 ```
 
-- [ ] `PENDING` Create `UserConceptState`
-- [ ] `PENDING` Add repository methods
-- [ ] `PENDING` Initialize unknown concepts with neutral state
-- [ ] `PENDING` Add serialization helpers
-- [ ] `PENDING` Add learner-state retrieval
+- [x] `DONE` Create `UserConceptState`
+- [x] `DONE` Add repository methods
+- [x] `DONE` Initialize unknown concepts with neutral state
+- [x] `DONE` Add serialization helpers
+- [x] `DONE` Add learner-state retrieval
 
 ## 2.3 Initial Mastery Algorithm
 
 Start deterministic. Do NOT implement advanced forgetting models yet.
 
-- [ ] `PENDING` Implement basic evidence calculation
-- [ ] `PENDING` Implement mastery update
-- [ ] `PENDING` Implement confidence update
-- [ ] `PENDING` Implement correct/incorrect counters
-- [ ] `PENDING` Add unit tests for mastery updates
-- [ ] `PENDING` Document mastery formula
+- [x] `DONE` Implement basic evidence calculation
+- [x] `DONE` Implement mastery update
+- [x] `DONE` Implement confidence update
+- [x] `DONE` Implement correct/incorrect counters
+- [x] `DONE` Add unit tests for mastery updates
+- [x] `DONE` Document mastery formula
 
 Baseline example:
 
@@ -1256,9 +1256,9 @@ The coding agent should follow these rules:
 Set these manually as work progresses.
 
 ```yaml
-phase: "PHASE 2"
+phase: "PHASE 3"
 overall_status: "IN_PROGRESS"
-current_task: "PHASE 2 — MVP: Learner State (2.1 User, 2.2 User Concept State, 2.3 Initial Mastery Algorithm)"
+current_task: "PHASE 3 — MVP: Event / Evidence System (3.1 Learning Events, 3.2 Event Service)"
 blocked_tasks: []
-last_completed_task: "PHASE 1 — MVP: Knowledge Model"
+last_completed_task: "PHASE 2 — MVP: Learner State"
 ```

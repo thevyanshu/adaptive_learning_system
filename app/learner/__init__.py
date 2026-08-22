@@ -1,1 +1,37 @@
-"""Learner state management, mastery models, and user profiles."""
+"""Learner module package."""
+
+from app.learner.mastery import (
+    MasteryUpdateResult,
+    calculate_new_confidence,
+    calculate_new_mastery,
+    compute_evidence,
+    derive_concept_status,
+    evaluate_mastery_step,
+)
+from app.learner.models import User, UserConceptState
+from app.learner.repository import UserConceptStateRepository, UserRepository
+from app.learner.schemas import (
+    LearnerCourseProgressSchema,
+    UserConceptStateResponseSchema,
+    UserCreateSchema,
+    UserResponseSchema,
+)
+from app.learner.service import LearnerService
+
+__all__ = [
+    "User",
+    "UserConceptState",
+    "UserRepository",
+    "UserConceptStateRepository",
+    "LearnerService",
+    "UserCreateSchema",
+    "UserResponseSchema",
+    "UserConceptStateResponseSchema",
+    "LearnerCourseProgressSchema",
+    "MasteryUpdateResult",
+    "compute_evidence",
+    "calculate_new_mastery",
+    "calculate_new_confidence",
+    "derive_concept_status",
+    "evaluate_mastery_step",
+]
