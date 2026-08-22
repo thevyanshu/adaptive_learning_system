@@ -88,14 +88,31 @@ class SessionPlannerService:
         state_res = await self.session.execute(state_stmt)
         states = {s.concept_id: s for s in state_res.scalars().all()}
 
+        # Collect candidate concepts: start with unblocked recommendations, then remaining course concepts
+        all_concepts = await self.concept_repo.list_by_course(course_id)
+        candidate_concepts: list[tuple[str, str, float]] = []
+
+        seen_cids: set[str] = set()
+        for r in unblocked_recs:
+            candidate_concepts.append((r.concept_id, r.concept_name, r.score))
+            seen_cids.add(r.concept_id)
+
+        for c in all_concepts:
+            if c.id not in seen_cids:
+                c_st = states.get(c.id)
+                if not c_st or c_st.status != "mastered":
+                    candidate_concepts.append((c.id, c.name, 0.5))
+                    seen_cids.add(c.id)
+
         planned: list[dict[str, Any]] = []
         allocated_minutes = 0
 
-        for r in unblocked_recs:
+        # Build diverse multi-activity pipeline across candidate concepts fitting the budget
+        for cid, cname, pscore in candidate_concepts:
             if allocated_minutes >= time_budget_minutes:
                 break
 
-            c_state = states.get(r.concept_id)
+            c_state = states.get(cid)
             recall = c_state.recall_mastery if c_state else 0.0
             app = c_state.application_mastery if c_state else 0.0
             analysis = c_state.analysis_mastery if c_state else 0.0
@@ -103,8 +120,7 @@ class SessionPlannerService:
             stability = c_state.stability if c_state else 1.0
             misc = c_state.misconception_count if c_state else 0
 
-            # Select best activity for this concept
-            act_desc = ActivitySelector.select_optimal_activity(
+            primary_act = ActivitySelector.select_optimal_activity(
                 recall_mastery=recall,
                 application_mastery=app,
                 analysis_mastery=analysis,
@@ -113,29 +129,50 @@ class SessionPlannerService:
                 misconception_count=misc,
             )
 
-            # Check if activity fits budget
-            duration = min(
-                act_desc.estimated_duration_minutes, time_budget_minutes - allocated_minutes
-            )
-            if duration <= 0:
-                break
+            # Sequence of complementary pedagogical activities for this concept
+            concept_activities = [
+                (
+                    primary_act.activity_type.value,
+                    min(5, primary_act.estimated_duration_minutes),
+                    primary_act.rationale,
+                ),
+                (
+                    "mcq" if primary_act.activity_type.value != "mcq" else "short_answer",
+                    5,
+                    "Checking recall and concept calibration with instant feedback.",
+                ),
+                (
+                    "coding_exercise",
+                    5,
+                    "Applying concept with deterministic sandbox code evaluation.",
+                ),
+            ]
 
-            # Calculate value-per-minute heuristic: V = concept_priority / estimated_duration
-            vpm = round(r.score / max(1, duration), 3)
+            for act_type, est_dur, rat in concept_activities:
+                if allocated_minutes >= time_budget_minutes:
+                    break
 
-            activity_item = {
-                "activity_id": f"act_{len(planned) + 1}",
-                "activity_type": act_desc.activity_type.value,
-                "concept_id": r.concept_id,
-                "concept_name": r.concept_name,
-                "estimated_duration_minutes": duration,
-                "value_score": vpm,
-                "is_completed": False,
-                "rationale": act_desc.rationale,
-            }
+                duration = min(est_dur, time_budget_minutes - allocated_minutes)
+                if duration <= 0:
+                    break
 
-            planned.append(activity_item)
-            allocated_minutes += duration
+                vpm = round(pscore / max(1, duration), 3)
+                activity_item = {
+                    "activity_id": f"act_{len(planned) + 1}",
+                    "activity_type": act_type,
+                    "concept_id": cid,
+                    "concept_name": cname,
+                    "estimated_duration_minutes": duration,
+                    "value_score": vpm,
+                    "is_completed": False,
+                    "rationale": rat,
+                }
+                planned.append(activity_item)
+                allocated_minutes += duration
+
+                # For multi-concept budgeting, alternate to next concept after 2 activities
+                if len(candidate_concepts) > 1 and len(planned) % 2 == 0 and allocated_minutes < time_budget_minutes:
+                    break
 
         learning_session = LearningSession(
             user_id=user_id,

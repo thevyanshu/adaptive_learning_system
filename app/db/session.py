@@ -17,17 +17,36 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 
+def normalize_db_url(url: str) -> str:
+    """Normalize PostgreSQL database URL for asyncpg."""
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql+asyncpg://", 1)
+    elif url.startswith("postgresql://") and not url.startswith("postgresql+asyncpg://"):
+        url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+    
+    # asyncpg expects ssl= or sslmode=
+    if "sslmode=require" in url:
+        url = url.replace("sslmode=require", "ssl=require")
+    return url
+
+
 def create_engine_for_url(db_url: str) -> AsyncEngine:
     """Create an AsyncEngine configured for PostgreSQL or SQLite."""
-    is_sqlite = db_url.startswith("sqlite")
+    normalized_url = normalize_db_url(db_url)
+    is_sqlite = normalized_url.startswith("sqlite")
     connect_args = {"check_same_thread": False} if is_sqlite else {}
 
-    return create_async_engine(
-        db_url,
-        echo=settings.db_echo,
-        future=True,
-        connect_args=connect_args,
-    )
+    engine_kwargs = {
+        "echo": settings.db_echo,
+        "future": True,
+        "connect_args": connect_args,
+    }
+
+    if not is_sqlite:
+        engine_kwargs["pool_pre_ping"] = True
+        engine_kwargs["pool_recycle"] = 300
+
+    return create_async_engine(normalized_url, **engine_kwargs)
 
 
 engine: AsyncEngine = create_engine_for_url(settings.database_url)
