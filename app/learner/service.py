@@ -1,14 +1,21 @@
-"""Learner service managing user creation, concept state hydration, and mastery updates."""
+"""Learner service managing user creation, concept state hydration, mastery updates, and event logging."""
 
 import logging
+from collections.abc import Sequence
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.curriculum.repository import ConceptRepository, CourseRepository
+from app.learner.events import LearningEventType
 from app.learner.mastery import MasteryUpdateResult, evaluate_mastery_step
-from app.learner.models import User, UserConceptState
-from app.learner.repository import UserConceptStateRepository, UserRepository
+from app.learner.models import LearningEvent, User, UserConceptState
+from app.learner.repository import (
+    LearningEventRepository,
+    UserConceptStateRepository,
+    UserRepository,
+)
 from app.learner.schemas import (
     LearnerCourseProgressSchema,
     UserConceptStateResponseSchema,
@@ -18,12 +25,13 @@ logger = logging.getLogger(__name__)
 
 
 class LearnerService:
-    """Service orchestrating learner profiles, knowledge state initialization, and evidence processing."""
+    """Service orchestrating learner profiles, knowledge state initialization, evidence processing, and event logging."""
 
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
         self.user_repo = UserRepository(session)
         self.state_repo = UserConceptStateRepository(session)
+        self.event_repo = LearningEventRepository(session)
         self.course_repo = CourseRepository(session)
         self.concept_repo = ConceptRepository(session)
 
@@ -135,15 +143,53 @@ class LearnerService:
             concept_states=concept_responses,
         )
 
+    async def log_event(
+        self,
+        user_id: str,
+        event_type: LearningEventType | str,
+        course_id: str | None = None,
+        topic_id: str | None = None,
+        concept_id: str | None = None,
+        payload: dict[str, Any] | None = None,
+    ) -> LearningEvent:
+        """Explicitly log a learning event into the audit trail."""
+        event_type_str = (
+            event_type.value if isinstance(event_type, LearningEventType) else str(event_type)
+        )
+        event = await self.event_repo.record_event(
+            user_id=user_id,
+            event_type=event_type_str,
+            course_id=course_id,
+            topic_id=topic_id,
+            concept_id=concept_id,
+            payload=payload or {},
+        )
+        await self.session.commit()
+        return event
+
+    async def get_user_events(
+        self,
+        user_id: str,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> Sequence[LearningEvent]:
+        """Retrieve recent events for a learner."""
+        return await self.event_repo.list_for_user(user_id=user_id, limit=limit, offset=offset)
+
     async def record_evidence(
         self,
         user_id: str,
         concept_id: str,
         is_correct: bool,
         difficulty: float = 0.5,
+        course_id: str | None = None,
+        topic_id: str | None = None,
+        question_id: str | None = None,
+        response_time_ms: float | None = None,
     ) -> tuple[UserConceptState, MasteryUpdateResult]:
-        """Apply an assessment observation and update the learner's concept mastery."""
+        """Apply an assessment observation, update concept mastery, and record audit events."""
         state = await self.state_repo.get_or_create_neutral(user_id, concept_id)
+        mastery_before = state.mastery
 
         result = evaluate_mastery_step(
             current_mastery=state.mastery,
@@ -162,6 +208,45 @@ class LearnerService:
         state.last_assessed_at = datetime.now(UTC)
 
         await self.state_repo.save(state)
+
+        # Log question_answered event
+        evidence_payload = {
+            "question_id": question_id,
+            "is_correct": is_correct,
+            "difficulty": difficulty,
+            "mastery_before": mastery_before,
+            "mastery_after": result.new_mastery,
+            "delta_mastery": result.delta_mastery,
+            "evidence_score": result.evidence_score,
+            "new_status": result.new_status,
+            "attempt_number": result.attempt_count,
+            "response_time_ms": response_time_ms,
+        }
+
+        await self.event_repo.record_event(
+            user_id=user_id,
+            event_type=LearningEventType.QUESTION_ANSWERED.value,
+            course_id=course_id,
+            topic_id=topic_id,
+            concept_id=concept_id,
+            payload=evidence_payload,
+        )
+
+        # Log answer outcome event
+        outcome_type = (
+            LearningEventType.ANSWER_CORRECT.value
+            if is_correct
+            else LearningEventType.ANSWER_INCORRECT.value
+        )
+        await self.event_repo.record_event(
+            user_id=user_id,
+            event_type=outcome_type,
+            course_id=course_id,
+            topic_id=topic_id,
+            concept_id=concept_id,
+            payload={"is_correct": is_correct, "difficulty": difficulty},
+        )
+
         await self.session.commit()
 
         logger.info(
@@ -175,16 +260,33 @@ class LearnerService:
         self,
         user_id: str,
         concept_id: str,
+        course_id: str | None = None,
+        topic_id: str | None = None,
     ) -> UserConceptState:
-        """Record that a lesson for a concept was viewed by the learner."""
+        """Record that a lesson for a concept was viewed by the learner and emit event."""
         state = await self.state_repo.get_or_create_neutral(user_id, concept_id)
         state.last_learned_at = datetime.now(UTC)
 
+        mastery_before = state.mastery
         if state.status == "unlearned":
             state.status = "learning"
-            # Initial baseline boost upon first learning
             state.mastery = max(state.mastery, 0.20)
 
         await self.state_repo.save(state)
+
+        # Log concept_learned event
+        await self.event_repo.record_event(
+            user_id=user_id,
+            event_type=LearningEventType.CONCEPT_LEARNED.value,
+            course_id=course_id,
+            topic_id=topic_id,
+            concept_id=concept_id,
+            payload={
+                "mastery_before": mastery_before,
+                "mastery_after": state.mastery,
+                "status": state.status,
+            },
+        )
+
         await self.session.commit()
         return state

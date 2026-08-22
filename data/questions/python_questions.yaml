@@ -1,0 +1,351 @@
+# Seed Question Bank: Python Fundamentals
+# 36 curated questions mapped across the 12 core Python concepts
+
+questions:
+  # --- 1. Variables ---
+  - prompt: "Which of the following is a valid Python variable name?"
+    type: "mcq"
+    difficulty: 0.20
+    options:
+      - "2nd_user"
+      - "_user_count"
+      - "user-name"
+      - "class"
+    answer: "_user_count"
+    explanation: "Variable names in Python can start with an underscore or letter, but cannot start with a digit, contain hyphens, or use reserved keywords like 'class'."
+    concepts: ["variables"]
+
+  - prompt: "In Python, variables must be explicitly declared with their type before assignment."
+    type: "true_false"
+    difficulty: 0.25
+    options: ["True", "False"]
+    answer: "False"
+    explanation: "Python uses dynamic typing; variables are created automatically upon assignment without prior type declaration."
+    concepts: ["variables"]
+
+  - prompt: "What will `a = b = [1, 2]; a.append(3); print(b)` output?"
+    type: "mcq"
+    difficulty: 0.65
+    options:
+      - "[1, 2]"
+      - "[1, 2, 3]"
+      - "Error"
+      - "None"
+    answer: "[1, 2, 3]"
+    explanation: "Both 'a' and 'b' reference the exact same mutable list object in memory, so mutating 'a' also modifies 'b'."
+    concepts: ["variables"]
+
+  # --- 2. Data Types ---
+  - prompt: "What built-in function returns the data type of an object in Python?"
+    type: "short_answer"
+    difficulty: 0.20
+    options: []
+    answer: "type()"
+    explanation: "The `type()` function returns the type/class of the passed object."
+    concepts: ["data-types"]
+
+  - prompt: "Which of the following data types is immutable in Python?"
+    type: "mcq"
+    difficulty: 0.35
+    options:
+      - "list"
+      - "dict"
+      - "str"
+      - "set"
+    answer: "str"
+    explanation: "Strings in Python are immutable; once created, their characters cannot be modified in-place."
+    concepts: ["data-types"]
+
+  - prompt: "What is the boolean evaluation of the integer `0` in Python?"
+    type: "short_answer"
+    difficulty: 0.30
+    options: []
+    answer: "False"
+    explanation: "In Python boolean context, 0, empty sequences, and None evaluate to False (falsy)."
+    concepts: ["data-types"]
+
+  # --- 3. Conditionals ---
+  - prompt: "What keyword is used in Python for chained conditional branching?"
+    type: "mcq"
+    difficulty: 0.20
+    options:
+      - "else if"
+      - "elif"
+      - "elseif"
+      - "elsif"
+    answer: "elif"
+    explanation: "Python uses `elif` as shorthand for 'else if'."
+    concepts: ["conditionals"]
+
+  - prompt: "What does the expression `True and False or True` evaluate to in Python?"
+    type: "mcq"
+    difficulty: 0.50
+    options:
+      - "True"
+      - "False"
+      - "None"
+      - "SyntaxError"
+    answer: "True"
+    explanation: "`and` has higher operator precedence than `or`. `True and False` evaluates to `False`, then `False or True` evaluates to `True`."
+    concepts: ["conditionals"]
+
+  - prompt: "Python uses indentation rather than curly braces to define conditional blocks."
+    type: "true_false"
+    difficulty: 0.20
+    options: ["True", "False"]
+    answer: "True"
+    explanation: "Python uses indentation (whitespace) to structure blocks of code in if statements, loops, and functions."
+    concepts: ["conditionals"]
+
+  # --- 4. Loops ---
+  - prompt: "What values does `range(1, 5)` generate in Python?"
+    type: "mcq"
+    difficulty: 0.30
+    options:
+      - "1, 2, 3, 4, 5"
+      - "1, 2, 3, 4"
+      - "0, 1, 2, 3, 4"
+      - "1, 3, 5"
+    answer: "1, 2, 3, 4"
+    explanation: "`range(start, stop)` is half-open: it includes `start` up to but not including `stop`."
+    concepts: ["loops"]
+
+  - prompt: "Which keyword immediately exits the nearest enclosing loop?"
+    type: "short_answer"
+    difficulty: 0.35
+    options: []
+    answer: "break"
+    explanation: "The `break` statement terminates execution of the innermost loop."
+    concepts: ["loops"]
+
+  - prompt: "The `continue` statement inside a loop skips the remaining statements of the current iteration."
+    type: "true_false"
+    difficulty: 0.30
+    options: ["True", "False"]
+    answer: "True"
+    explanation: "`continue` rejects remaining statements in the current cycle and returns control to the loop condition/next item."
+    concepts: ["loops"]
+
+  # --- 5. Functions ---
+  - prompt: "Which keyword is used to declare a function in Python?"
+    type: "short_answer"
+    difficulty: 0.20
+    options: []
+    answer: "def"
+    explanation: "Functions in Python are defined using the `def` keyword."
+    concepts: ["functions"]
+
+  - prompt: "What will a function return if no explicit `return` statement is reached?"
+    type: "mcq"
+    difficulty: 0.30
+    options:
+      - "0"
+      - "False"
+      - "None"
+      - "undefined"
+    answer: "None"
+    explanation: "Python functions return `None` by default when no return statement is specified."
+    concepts: ["functions"]
+
+  - prompt: "In Python, functions can be assigned to variables and passed as arguments to other functions."
+    type: "true_false"
+    difficulty: 0.40
+    options: ["True", "False"]
+    answer: "True"
+    explanation: "Functions in Python are first-class citizens and can be treated like any other object."
+    concepts: ["functions"]
+
+  # --- 6. Arguments ---
+  - prompt: "What syntax allows a function to accept an arbitrary number of positional arguments in Python?"
+    type: "short_answer"
+    difficulty: 0.45
+    options: []
+    answer: "*args"
+    explanation: "The `*args` syntax packs excess positional arguments into a tuple."
+    concepts: ["arguments"]
+
+  - prompt: "What syntax allows a function to accept arbitrary keyword arguments in Python?"
+    type: "short_answer"
+    difficulty: 0.45
+    options: []
+    answer: "**kwargs"
+    explanation: "The `**kwargs` syntax packs excess keyword arguments into a dictionary."
+    concepts: ["arguments"]
+
+  - prompt: "Default parameter values in Python are evaluated once at function definition time."
+    type: "true_false"
+    difficulty: 0.60
+    options: ["True", "False"]
+    answer: "True"
+    explanation: "Default arguments are evaluated once when the function is defined, not each time it is called."
+    concepts: ["arguments"]
+
+  # --- 7. Return Values ---
+  - prompt: "How can a Python function return multiple distinct values to the caller?"
+    type: "mcq"
+    difficulty: 0.40
+    options:
+      - "By separating expressions with commas (returning a tuple)"
+      - "By using multiple return statements simultaneously"
+      - "Python functions can strictly only return one atomic integer"
+      - "By using the yield from keyword"
+    answer: "By separating expressions with commas (returning a tuple)"
+    explanation: "Returning multiple comma-separated items implicitly constructs and returns a tuple."
+    concepts: ["return-values"]
+
+  - prompt: "A function containing a `return` statement immediately halts further execution of its body."
+    type: "true_false"
+    difficulty: 0.25
+    options: ["True", "False"]
+    answer: "True"
+    explanation: "Executing a `return` statement immediately passes control and data back to the caller."
+    concepts: ["return-values"]
+
+  - prompt: "What keyword is used to create generator functions that return values lazily over time?"
+    type: "short_answer"
+    difficulty: 0.55
+    options: []
+    answer: "yield"
+    explanation: "The `yield` statement pauses the function and yields an intermediate value to the iterator."
+    concepts: ["return-values"]
+
+  # --- 8. Classes ---
+  - prompt: "What is the standard name of the constructor initializer method in Python classes?"
+    type: "short_answer"
+    difficulty: 0.30
+    options: []
+    answer: "__init__"
+    explanation: "`__init__` initializes instances of a class upon creation."
+    concepts: ["classes"]
+
+  - prompt: "Which decorator denotes a method that belongs to the class itself rather than an instance?"
+    type: "mcq"
+    difficulty: 0.50
+    options:
+      - "@classmethod"
+      - "@instancemethod"
+      - "@classproperty"
+      - "@module"
+    answer: "@classmethod"
+    explanation: "`@classmethod` passes the class object `cls` as the first argument instead of `self`."
+    concepts: ["classes"]
+
+  - prompt: "In Python, class variables are shared across all instances of that class."
+    type: "true_false"
+    difficulty: 0.45
+    options: ["True", "False"]
+    answer: "True"
+    explanation: "Class variables defined outside of methods are attached to the class namespace and shared by instances."
+    concepts: ["classes"]
+
+  # --- 9. Objects ---
+  - prompt: "What is the conventional first parameter name in Python instance methods?"
+    type: "short_answer"
+    difficulty: 0.25
+    options: []
+    answer: "self"
+    explanation: "`self` represents the instance object being operated on."
+    concepts: ["objects"]
+
+  - prompt: "Which built-in function checks whether an object is an instance of a specific class or tuple of classes?"
+    type: "short_answer"
+    difficulty: 0.40
+    options: []
+    answer: "isinstance()"
+    explanation: "`isinstance(obj, class_or_tuple)` tests object inheritance hierarchies."
+    concepts: ["objects"]
+
+  - prompt: "Every distinct instance created from a class possesses its own separate `__dict__` for instance attributes."
+    type: "true_false"
+    difficulty: 0.50
+    options: ["True", "False"]
+    answer: "True"
+    explanation: "Instance attributes are stored in per-instance `__dict__` namespaces unless `__slots__` is used."
+    concepts: ["objects"]
+
+  # --- 10. Inheritance ---
+  - prompt: "Which built-in function allows a subclass to invoke methods from its parent/super class?"
+    type: "short_answer"
+    difficulty: 0.45
+    options: []
+    answer: "super()"
+    explanation: "`super()` returns a proxy object delegating method calls to a parent or sibling class."
+    concepts: ["inheritance"]
+
+  - prompt: "Python supports multiple inheritance where a class can inherit from more than one base class."
+    type: "true_false"
+    difficulty: 0.40
+    options: ["True", "False"]
+    answer: "True"
+    explanation: "Python fully supports multiple inheritance using the C3 Method Resolution Order (MRO) algorithm."
+    concepts: ["inheritance"]
+
+  - prompt: "What attribute reveals the class resolution hierarchy order in Python 3?"
+    type: "mcq"
+    difficulty: 0.70
+    options:
+      - "__mro__"
+      - "__hierarchy__"
+      - "__parents__"
+      - "__bases__"
+    answer: "__mro__"
+    explanation: "The `__mro__` attribute (or `.mro()` method) lists the Method Resolution Order tuple."
+    concepts: ["inheritance"]
+
+  # --- 11. Polymorphism ---
+  - prompt: "What concept describes Python's philosophy where an object's suitability is determined by the presence of certain methods/attributes rather than explicit inheritance?"
+    type: "mcq"
+    difficulty: 0.60
+    options:
+      - "Duck typing"
+      - "Static dispatch"
+      - "Strict typing"
+      - "Encapsulation"
+    answer: "Duck typing"
+    explanation: "'If it walks like a duck and quacks like a duck, it's a duck.' Python prioritizes interfaces over type hierarchies."
+    concepts: ["polymorphism"]
+
+  - prompt: "Method overriding occurs when a subclass defines a method with the same name as a method in its superclass."
+    type: "true_false"
+    difficulty: 0.35
+    options: ["True", "False"]
+    answer: "True"
+    explanation: "Overriding allows subclasses to tailor behavior for polymorphic dispatch."
+    concepts: ["polymorphism"]
+
+  - prompt: "Which special double-underscore method enables polymorphic length checking using `len(obj)`?"
+    type: "short_answer"
+    difficulty: 0.50
+    options: []
+    answer: "__len__"
+    explanation: "`len()` calls the object's `__len__()` dunder method."
+    concepts: ["polymorphism"]
+
+  # --- 12. Exceptions ---
+  - prompt: "Which block in a `try/except` construct runs only if NO exceptions were raised in the `try` block?"
+    type: "mcq"
+    difficulty: 0.55
+    options:
+      - "finally"
+      - "else"
+      - "catch"
+      - "then"
+    answer: "else"
+    explanation: "The `else` clause executes only when the `try` block succeeds without raising an exception."
+    concepts: ["exceptions"]
+
+  - prompt: "The `finally` block executes regardless of whether an exception occurred or was handled."
+    type: "true_false"
+    difficulty: 0.30
+    options: ["True", "False"]
+    answer: "True"
+    explanation: "`finally` blocks always execute, making them ideal for cleanup tasks (closing files, releasing locks)."
+    concepts: ["exceptions"]
+
+  - prompt: "Which keyword is used to explicitly trigger an exception in Python?"
+    type: "short_answer"
+    difficulty: 0.35
+    options: []
+    answer: "raise"
+    explanation: "The `raise` statement throws an exception instance or class."
+    concepts: ["exceptions"]

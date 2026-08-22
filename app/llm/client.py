@@ -146,5 +146,9 @@ class GroqLLMService:
             ) from exc
 
 
-# Global service instance
+# Global singleton instance for application use
 llm_service = GroqLLMService()
+
+# Alias for terminology consistency
+GroqLLMClient = GroqLLMService
+llm_client = llm_service

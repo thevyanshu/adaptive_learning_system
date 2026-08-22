@@ -1,8 +1,10 @@
-"""SQLAlchemy ORM models for Users and UserConceptState."""
+"""SQLAlchemy ORM models for Users, UserConceptState, and LearningEvents."""
 
-from datetime import datetime
+from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import (
+    JSON,
     Boolean,
     CheckConstraint,
     DateTime,
@@ -11,10 +13,11 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.curriculum.models import Concept
+from app.curriculum.models import Concept, Course, Topic
 from app.db.base import Base, TimestampMixin, UUIDMixin
 
 
@@ -30,6 +33,12 @@ class User(Base, UUIDMixin, TimestampMixin):
 
     concept_states: Mapped[list["UserConceptState"]] = relationship(
         "UserConceptState",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+    events: Mapped[list["LearningEvent"]] = relationship(
+        "LearningEvent",
         back_populates="user",
         cascade="all, delete-orphan",
         lazy="selectin",
@@ -94,4 +103,65 @@ class UserConceptState(Base, UUIDMixin, TimestampMixin):
         return (
             f"<UserConceptState(user_id='{self.user_id}', concept_id='{self.concept_id}', "
             f"mastery={self.mastery:.2f}, status='{self.status}')>"
+        )
+
+
+class LearningEvent(Base, UUIDMixin):
+    """Immutable log of a discrete learning interaction or assessment event."""
+
+    __tablename__ = "learning_events"
+
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    course_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("courses.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    topic_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("topics.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    concept_id: Mapped[str | None] = mapped_column(
+        String(36),
+        ForeignKey("concepts.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    event_type: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+        index=True,
+        comment="Event identifier from LearningEventType",
+    )
+    payload: Mapped[dict[str, Any]] = mapped_column(
+        JSON,
+        default=dict,
+        nullable=False,
+        comment="Structured evidence metadata, assessment context, and response details",
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        server_default=func.now(),
+        nullable=False,
+        index=True,
+    )
+
+    user: Mapped["User"] = relationship("User", back_populates="events")
+    course: Mapped["Course | None"] = relationship("Course", lazy="selectin")
+    topic: Mapped["Topic | None"] = relationship("Topic", lazy="selectin")
+    concept: Mapped["Concept | None"] = relationship("Concept", lazy="selectin")
+
+    def __repr__(self) -> str:
+        return (
+            f"<LearningEvent(id='{self.id}', type='{self.event_type}', "
+            f"user_id='{self.user_id}', concept_id='{self.concept_id}')>"
         )

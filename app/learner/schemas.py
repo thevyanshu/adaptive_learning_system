@@ -1,6 +1,7 @@
-"""Pydantic schemas for User models, learner concept state, and mastery serialization."""
+"""Pydantic schemas for User models, learner concept state, events, and mastery serialization."""
 
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -57,3 +58,29 @@ class LearnerCourseProgressSchema(BaseModel):
     unlearned_concepts: int
     average_mastery: float
     concept_states: list[UserConceptStateResponseSchema]
+
+
+class LearningEventCreateSchema(BaseModel):
+    """Schema for logging a learning event."""
+
+    user_id: str
+    event_type: str
+    course_id: str | None = None
+    topic_id: str | None = None
+    concept_id: str | None = None
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class LearningEventResponseSchema(BaseModel):
+    """Schema for querying logged learning events."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    user_id: str
+    event_type: str
+    course_id: str | None = None
+    topic_id: str | None = None
+    concept_id: str | None = None
+    payload: dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime

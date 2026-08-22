@@ -207,13 +207,13 @@ The exact constants may be changed during implementation, but the formula must r
 
 Create `LearningEvent`.
 
-- [ ] `PENDING` Create event entity
-- [ ] `PENDING` Add event type enum
-- [ ] `PENDING` Store timestamp
-- [ ] `PENDING` Store user
-- [ ] `PENDING` Store related concepts
-- [ ] `PENDING` Store question/assessment references where applicable
-- [ ] `PENDING` Store event metadata
+- [x] `DONE` Create event entity
+- [x] `DONE` Add event type enum
+- [x] `DONE` Store timestamp
+- [x] `DONE` Store user
+- [x] `DONE` Store related concepts
+- [x] `DONE` Store question/assessment references where applicable
+- [x] `DONE` Store event metadata
 
 Initial event types:
 
@@ -233,11 +233,11 @@ assessment_completed
 
 ## 3.2 Event Service
 
-- [ ] `PENDING` Implement event creation service
-- [ ] `PENDING` Ensure meaningful user actions create events
-- [ ] `PENDING` Add event retrieval
-- [ ] `PENDING` Add event tests
-- [ ] `PENDING` Ensure learner state changes can be traced back to events
+- [x] `DONE` Implement event creation service
+- [x] `DONE` Ensure meaningful user actions create events
+- [x] `DONE` Add event retrieval
+- [x] `DONE` Add event tests
+- [x] `DONE` Ensure learner state changes can be traced back to events
 
 ---
 
@@ -263,10 +263,10 @@ answer
 explanation
 ```
 
-- [ ] `PENDING` Create `Question`
-- [ ] `PENDING` Create `QuestionConcept`
-- [ ] `PENDING` Add question repository
-- [ ] `PENDING` Add question validation
+- [x] `DONE` Create `Question`
+- [x] `DONE` Create `QuestionConcept`
+- [x] `DONE` Add question repository
+- [x] `DONE` Add question validation
 
 Initial question types:
 
@@ -278,22 +278,22 @@ short_answer
 
 ## 4.2 Question Generation
 
-- [ ] `PENDING` Create question-generation prompt
-- [ ] `PENDING` Create Pydantic question schema
-- [ ] `PENDING` Generate questions with Groq
-- [ ] `PENDING` Validate LLM output
-- [ ] `PENDING` Reject malformed questions
-- [ ] `PENDING` Persist valid questions
-- [ ] `PENDING` Ensure every generated question maps to one or more concepts
-- [ ] `PENDING` Add generated-question tests
+- [x] `DONE` Create question-generation prompt
+- [x] `DONE` Create Pydantic question schema
+- [x] `DONE` Generate questions with Groq
+- [x] `DONE` Validate LLM output
+- [x] `DONE` Reject malformed questions
+- [x] `DONE` Persist valid questions
+- [x] `DONE` Ensure every generated question maps to one or more concepts
+- [x] `DONE` Add generated-question tests
 
 ## 4.3 Development Question Dataset
 
-- [ ] `PENDING` Generate approximately 3 questions per concept initially
-- [ ] `PENDING` Ensure variation in question wording
-- [ ] `PENDING` Ensure difficulty labels vary
-- [ ] `PENDING` Manually inspect initial dataset
-- [ ] `PENDING` Fix generation prompts based on failures
+- [x] `DONE` Generate approximately 3 questions per concept initially
+- [x] `DONE` Ensure variation in question wording
+- [x] `DONE` Ensure difficulty labels vary
+- [x] `DONE` Manually inspect initial dataset
+- [x] `DONE` Fix generation prompts based on failures
 
 ---
 
@@ -309,31 +309,31 @@ AssessmentAttempt
 QuestionAttempt
 ```
 
-- [ ] `PENDING` Create assessment entities
-- [ ] `PENDING` Record selected questions
-- [ ] `PENDING` Record user answers
-- [ ] `PENDING` Record correctness
-- [ ] `PENDING` Record response time
-- [ ] `PENDING` Record confidence where applicable
-- [ ] `PENDING` Link attempts to concepts
+- [ ] `IN_PROGRESS` Create assessment entities
+- [ ] `IN_PROGRESS` Record selected questions
+- [ ] `IN_PROGRESS` Record user answers
+- [ ] `IN_PROGRESS` Record correctness
+- [ ] `IN_PROGRESS` Record response time
+- [ ] `IN_PROGRESS` Record confidence where applicable
+- [ ] `IN_PROGRESS` Link attempts to concepts
 
 ## 5.2 Deterministic Question Selection
 
-- [ ] `PENDING` Select questions by concept
-- [ ] `PENDING` Select questions by difficulty
-- [ ] `PENDING` Avoid immediate duplicate questions
-- [ ] `PENDING` Prefer concepts with insufficient evidence
-- [ ] `PENDING` Prefer concepts selected for current session
-- [ ] `PENDING` Add question-selection tests
+- [ ] `IN_PROGRESS` Select questions by concept
+- [ ] `IN_PROGRESS` Select questions by difficulty
+- [ ] `IN_PROGRESS` Avoid immediate duplicate questions
+- [ ] `IN_PROGRESS` Prefer concepts with insufficient evidence
+- [ ] `IN_PROGRESS` Prefer concepts selected for current session
+- [ ] `IN_PROGRESS` Add question-selection tests
 
 ## 5.3 Assessment Evaluation
 
-- [ ] `PENDING` Evaluate MCQ deterministically
-- [ ] `PENDING` Evaluate true/false deterministically
-- [ ] `PENDING` Implement short-answer evaluation using LLM
-- [ ] `PENDING` Normalize evaluation output
-- [ ] `PENDING` Separate correctness from explanation generation
-- [ ] `PENDING` Update mastery from assessment evidence
+- [ ] `IN_PROGRESS` Evaluate MCQ deterministically
+- [ ] `IN_PROGRESS` Evaluate true/false deterministically
+- [ ] `IN_PROGRESS` Implement short-answer evaluation using LLM
+- [ ] `IN_PROGRESS` Normalize evaluation output
+- [ ] `IN_PROGRESS` Separate correctness from explanation generation
+- [ ] `IN_PROGRESS` Update mastery from assessment evidence
 
 ---
 
@@ -1256,9 +1256,9 @@ The coding agent should follow these rules:
 Set these manually as work progresses.
 
 ```yaml
-phase: "PHASE 3"
+phase: "PHASE 5"
 overall_status: "IN_PROGRESS"
-current_task: "PHASE 3 — MVP: Event / Evidence System (3.1 Learning Events, 3.2 Event Service)"
+current_task: "PHASE 5 — MVP: Assessment Engine (5.1 Assessment Model, 5.2 Deterministic Question Selection, 5.3 Assessment Session Service, 5.4 CLI Assessment Flow)"
 blocked_tasks: []
-last_completed_task: "PHASE 2 — MVP: Learner State"
+last_completed_task: "PHASE 4 — MVP: Question Bank"
 ```

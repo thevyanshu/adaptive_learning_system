@@ -129,6 +129,23 @@ class ConceptRepository:
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def get_by_slug(self, concept_slug: str) -> Concept | None:
+        """Retrieve concept by unique slug."""
+        stmt = (
+            select(Concept)
+            .where(Concept.slug == concept_slug)
+            .options(
+                selectinload(Concept.prerequisite_associations).selectinload(
+                    ConceptDependency.prerequisite
+                ),
+                selectinload(Concept.dependent_associations).selectinload(
+                    ConceptDependency.concept
+                ),
+            )
+        )
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none()
+
     async def get_by_slug_in_course(self, course_id: str, concept_slug: str) -> Concept | None:
         """Retrieve concept by slug within a specific course."""
         stmt = (
