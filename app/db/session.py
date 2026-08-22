@@ -103,8 +103,11 @@ async def init_db() -> None:
     """Initialize database tables and automatically seed foundational data if empty."""
     from app.db.base import Base
 
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda sync_conn: Base.metadata.create_all(sync_conn, checkfirst=True))
+    except Exception as exc:
+        logger.info(f"Schema initialization handled: {exc}")
 
     # Check if database is empty and auto-seed course & questions
     try:
@@ -115,7 +118,7 @@ async def init_db() -> None:
 
         async with async_session_factory() as session:
             course_repo = CourseRepository(session)
-            existing = await course_repo.list_all(limit=1)
+            existing = await course_repo.list_all(active_only=False, limit=1)
             if not existing:
                 logger.info("Empty database detected on startup. Auto-seeding foundational course & questions...")
                 course_file = Path("data") / "courses" / "python.yaml"

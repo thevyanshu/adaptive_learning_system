@@ -45,11 +45,13 @@ class CourseRepository:
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def list_all(self, active_only: bool = True) -> Sequence[Course]:
+    async def list_all(self, active_only: bool = True, limit: int | None = None) -> Sequence[Course]:
         """List all courses."""
         stmt = select(Course).order_by(Course.name)
         if active_only:
             stmt = stmt.where(Course.is_active.is_(True))
+        if limit is not None:
+            stmt = stmt.limit(limit)
         result = await self.session.execute(stmt)
         return result.scalars().all()
 
