@@ -6,6 +6,7 @@ import {
   fetchCourse,
   fetchRecommendations,
   planSession,
+  completeActivity,
   startAssessment,
   submitAnswer,
   fetchPersonalizedLesson,
