@@ -38,12 +38,17 @@ class UserConceptStateResponseSchema(BaseModel):
     concept_name: str | None = None
     concept_slug: str | None = None
     mastery: float
-    confidence: float
-    attempt_count: int
-    correct_count: int
-    last_assessed_at: datetime | None
-    last_learned_at: datetime | None
-    status: str
+    recall_mastery: float = 0.0
+    application_mastery: float = 0.0
+    analysis_mastery: float = 0.0
+    confidence: float = 0.5
+    stability: float = 1.0
+    misconception_count: int = 0
+    attempt_count: int = 0
+    correct_count: int = 0
+    last_assessed_at: datetime | None = None
+    last_learned_at: datetime | None = None
+    status: str = "unlearned"
 
 
 class LearnerCourseProgressSchema(BaseModel):

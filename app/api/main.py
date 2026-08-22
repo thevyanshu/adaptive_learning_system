@@ -1,4 +1,4 @@
-"""Main FastAPI application entrypoint (V3.8)."""
+"""Main FastAPI application entrypoint (V3.8 - Product-Grade API)."""
 
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.api.routers.assessments import router as assessments_router
 from app.api.routers.code import router as code_router
+from app.api.routers.content import router as content_router
 from app.api.routers.curriculum import router as curriculum_router
 from app.api.routers.learner import router as learner_router
 from app.api.routers.sessions import router as sessions_router
@@ -63,6 +64,7 @@ app.add_middleware(
 # Register API Routers
 app.include_router(users_router, prefix="/api")
 app.include_router(curriculum_router, prefix="/api")
+app.include_router(content_router, prefix="/api")
 app.include_router(sessions_router, prefix="/api")
 app.include_router(assessments_router, prefix="/api")
 app.include_router(learner_router, prefix="/api")

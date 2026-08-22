@@ -5,6 +5,7 @@ import {
   fetchCourses,
   fetchCourse,
   fetchProgress,
+  registerUser,
   Course,
   CourseProgress,
   ConceptState,
@@ -15,7 +16,6 @@ import {
   BarChart3,
   Award,
   Sparkles,
-  TrendingUp,
   RotateCcw,
   CheckCircle2,
 } from 'lucide-react';
@@ -27,23 +27,43 @@ export default function DashboardPage() {
   const [progress, setProgress] = useState<CourseProgress | null>(null);
   const [isDiagnosticOpen, setIsDiagnosticOpen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
-
-  const userId =
-    typeof window !== 'undefined'
-      ? localStorage.getItem('active_user_id') || 'user_default'
-      : 'user_default';
+  const [userId, setUserId] = useState<string>('');
 
   useEffect(() => {
-    async function load() {
+    async function initUser() {
+      let uid = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
+      if (!uid) {
+        try {
+          const u = await registerUser('thevyanshu', 'Divyanshu');
+          uid = u.id;
+          localStorage.setItem('active_user_id', u.id);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      if (uid) {
+        setUserId(uid);
+      }
+    }
+    initUser();
+  }, []);
+
+  useEffect(() => {
+    if (!userId) return;
+
+    async function loadData() {
       try {
+        setLoading(true);
         const cList = await fetchCourses();
         setCourses(cList);
         if (cList.length > 0) {
-          const firstCourse = cList[0];
-          setSelectedCourseId(firstCourse.id);
-          const fullCourse = await fetchCourse(firstCourse.id);
+          const targetCourseId = selectedCourseId || cList[0].id;
+          if (!selectedCourseId) {
+            setSelectedCourseId(targetCourseId);
+          }
+          const fullCourse = await fetchCourse(targetCourseId);
           setActiveCourse(fullCourse);
-          const p = await fetchProgress(userId, firstCourse.id);
+          const p = await fetchProgress(userId, targetCourseId);
           setProgress(p);
         }
       } catch (e) {
@@ -52,11 +72,12 @@ export default function DashboardPage() {
         setLoading(false);
       }
     }
-    load();
-  }, [userId]);
+    loadData();
+  }, [userId, selectedCourseId]);
 
   const handleCourseChange = async (cid: string) => {
     setSelectedCourseId(cid);
+    if (!userId) return;
     try {
       setLoading(true);
       const fullCourse = await fetchCourse(cid);
@@ -77,7 +98,18 @@ export default function DashboardPage() {
     });
   }
 
-  const overallPct = Math.round((progress?.overall_mastery || 0) * 100);
+  const overallPct = Math.round((progress?.average_mastery ?? progress?.overall_mastery ?? 0) * 100);
+  const masteredCount = progress?.mastered_concepts ?? progress?.mastered_count ?? 0;
+  const totalConcepts = progress?.total_concepts || 12;
+
+  const recallAvg =
+    progress?.concept_states && progress.concept_states.length > 0
+      ? Math.round(
+          (progress.concept_states.reduce((acc, s) => acc + (s.recall_mastery || s.mastery || 0), 0) /
+            progress.concept_states.length) *
+            100
+        )
+      : 0;
 
   return (
     <div className="space-y-10 max-w-7xl mx-auto">
@@ -137,10 +169,8 @@ export default function DashboardPage() {
             Mastered Concepts
           </span>
           <div className="flex items-baseline gap-2 pt-2">
-            <span className="text-3xl font-extrabold text-white">
-              {progress?.mastered_count || 0}
-            </span>
-            <span className="text-sm text-slate-500">/ {progress?.total_concepts || 12}</span>
+            <span className="text-3xl font-extrabold text-white">{masteredCount}</span>
+            <span className="text-sm text-slate-500">/ {totalConcepts}</span>
           </div>
           <p className="text-xs text-slate-400">Verified high mastery (&gt;80%)</p>
         </div>
@@ -151,16 +181,7 @@ export default function DashboardPage() {
             Recall vs Application
           </span>
           <div className="flex items-baseline gap-2 pt-2">
-            <span className="text-3xl font-extrabold text-white">
-              {progress?.concept_states && progress.concept_states.length > 0
-                ? Math.round(
-                    (progress.concept_states.reduce((acc, s) => acc + s.recall_mastery, 0) /
-                      progress.concept_states.length) *
-                      100
-                  )
-                : 0}
-              %
-            </span>
+            <span className="text-3xl font-extrabold text-white">{recallAvg}%</span>
             <span className="text-xs text-slate-400">Recall / Theory</span>
           </div>
           <p className="text-xs text-slate-400">Balanced cognitive profile</p>
@@ -185,10 +206,7 @@ export default function DashboardPage() {
 
       {/* Knowledge Graph Section */}
       {activeCourse?.topics && (
-        <KnowledgeGraph
-          topics={activeCourse.topics}
-          conceptStates={conceptStatesMap}
-        />
+        <KnowledgeGraph topics={activeCourse.topics} conceptStates={conceptStatesMap} />
       )}
 
       {/* Diagnostic Modal */}

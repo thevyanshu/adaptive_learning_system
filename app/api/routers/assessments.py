@@ -1,5 +1,6 @@
 """Assessment and grading API router."""
 
+from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,6 +40,54 @@ class AnswerSubmissionResultSchema(BaseModel):
     delta_mastery: float
 
 
+def _map_question(q: Any) -> QuestionResponseSchema:
+    c_ids = [link.concept_id for link in q.concept_links] if hasattr(q, "concept_links") and q.concept_links else []
+    return QuestionResponseSchema(
+        id=q.id,
+        prompt=q.prompt,
+        type=q.type,
+        difficulty=q.difficulty,
+        answer=q.answer,
+        options=q.options or [],
+        explanation=q.explanation,
+        is_active=q.is_active,
+        created_at=q.created_at,
+        concept_ids=c_ids,
+    )
+
+
+def _map_attempt(att: Any) -> AssessmentAttemptResponseSchema:
+    return AssessmentAttemptResponseSchema(
+        id=att.id,
+        user_id=att.user_id,
+        course_id=att.course_id,
+        status=att.status,
+        score=att.score,
+        total_questions=att.total_questions,
+        correct_questions=att.correct_questions,
+        started_at=att.started_at,
+        completed_at=att.completed_at,
+        question_attempts=[],
+    )
+
+
+def _map_question_attempt(qa: Any) -> QuestionAttemptResponseSchema:
+    return QuestionAttemptResponseSchema(
+        id=qa.id,
+        assessment_attempt_id=qa.assessment_attempt_id,
+        question_id=qa.question_id,
+        concept_id=qa.concept_id,
+        user_answer=qa.user_answer,
+        is_correct=qa.is_correct,
+        score=qa.score,
+        difficulty=qa.difficulty,
+        response_time_ms=qa.response_time_ms,
+        feedback=qa.feedback,
+        eval_method=qa.eval_method,
+        created_at=qa.created_at,
+    )
+
+
 @router.post(
     "/start", response_model=AssessmentStartResponseSchema, status_code=status.HTTP_201_CREATED
 )
@@ -55,8 +104,8 @@ async def start_assessment(
         question_count=data.question_count,
     )
     return AssessmentStartResponseSchema(
-        attempt=AssessmentAttemptResponseSchema.model_validate(attempt),
-        questions=[QuestionResponseSchema.model_validate(q) for q in questions],
+        attempt=_map_attempt(attempt),
+        questions=[_map_question(q) for q in questions],
     )
 
 
@@ -80,7 +129,7 @@ async def submit_question_answer(
         raise HTTPException(status_code=404, detail=str(e))
 
     return AnswerSubmissionResultSchema(
-        question_attempt=QuestionAttemptResponseSchema.model_validate(q_attempt),
+        question_attempt=_map_question_attempt(q_attempt),
         is_correct=eval_result.is_correct,
         feedback=eval_result.feedback,
         delta_mastery=mastery_res.delta_mastery,

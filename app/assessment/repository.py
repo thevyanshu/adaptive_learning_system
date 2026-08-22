@@ -101,6 +101,17 @@ class QuestionRepository:
         result = await self.session.execute(stmt)
         return result.scalars().all()
 
+    async def list_active(self, limit: int = 100) -> Sequence[Question]:
+        """List active questions across all concepts."""
+        stmt = (
+            select(Question)
+            .where(Question.is_active.is_(True))
+            .options(selectinload(Question.concept_links).selectinload(QuestionConcept.concept))
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return result.scalars().all()
+
     async def count_for_concept(self, concept_id: str) -> int:
         """Count active questions linked to a concept."""
         stmt = (

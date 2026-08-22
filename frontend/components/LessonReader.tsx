@@ -42,7 +42,9 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-indigo-400" /> Concept Overview
         </h3>
-        <p className="text-base text-slate-300 leading-relaxed font-normal">{overview}</p>
+        <div className="text-base text-slate-300 leading-relaxed font-normal whitespace-pre-line space-y-3">
+          {overview}
+        </div>
       </div>
 
       {/* Code in Action */}
@@ -52,7 +54,7 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
             <Code2 className="w-4 h-4 text-cyan-400" /> Code in Action
           </h3>
           <div className="bg-slate-950 rounded-2xl p-5 border border-slate-800 overflow-x-auto shadow-inner">
-            <pre className="font-mono text-sm text-cyan-300">
+            <pre className="font-mono text-sm text-cyan-300 leading-relaxed">
               <code>{codeExample}</code>
             </pre>
           </div>
@@ -65,7 +67,7 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
           <h3 className="text-sm font-bold text-indigo-300 flex items-center gap-2">
             <Lightbulb className="w-4 h-4 text-indigo-400" /> Intuition & Mental Model
           </h3>
-          <p className="text-sm text-slate-300 italic">{analogy}</p>
+          <p className="text-sm text-slate-300 italic leading-relaxed">{analogy}</p>
         </div>
       )}
 
@@ -75,13 +77,13 @@ export const LessonReader: React.FC<LessonReaderProps> = ({
           <h3 className="text-sm font-bold text-amber-300 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-400" /> Common Misconceptions to Avoid
           </h3>
-          <p className="text-sm text-slate-300">{commonMisconceptions}</p>
+          <p className="text-sm text-slate-300 leading-relaxed">{commonMisconceptions}</p>
         </div>
       )}
 
       {/* Key Takeaway */}
       {keyTakeaway && (
-        <div className="p-4 rounded-xl bg-gradient-to-r from-indigo-900/40 via-purple-900/40 to-slate-900 border border-indigo-500/30 text-center">
+        <div className="p-5 rounded-2xl bg-gradient-to-r from-indigo-900/40 via-purple-900/40 to-slate-900 border border-indigo-500/30 text-center">
           <span className="text-xs uppercase tracking-widest text-indigo-300 font-semibold block mb-1">
             Key Takeaway
           </span>

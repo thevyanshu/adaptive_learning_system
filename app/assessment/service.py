@@ -233,8 +233,22 @@ class AssessmentService:
             question_count=question_count,
         )
 
+        if not questions and concept_ids:
+            # Fallback 1: Broaden question selection across the entire course
+            questions = await self.selector.select_questions_for_session(
+                user_id=user_id,
+                course_id=course_id,
+                concept_ids=None,
+                question_count=question_count,
+            )
+
         if not questions:
-            raise ValueError("No questions available for the selected course/concepts")
+            # Fallback 2: Retrieve any active questions
+            all_q = await self.question_repo.list_active(limit=question_count)
+            questions = list(all_q)
+
+        if not questions:
+            raise ValueError("No questions available in question bank")
 
         attempt = AssessmentAttempt(
             user_id=user_id,

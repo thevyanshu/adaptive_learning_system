@@ -8,10 +8,13 @@ import {
   planSession,
   startAssessment,
   submitAnswer,
+  fetchPersonalizedLesson,
+  registerUser,
   Course,
   LearningSession,
   Question,
   RecommendationReason,
+  StructuredLesson,
 } from '../../../lib/api';
 import { LessonReader } from '../../../components/LessonReader';
 import { QuizRunner } from '../../../components/QuizRunner';
@@ -30,15 +33,38 @@ export default function LearnCoursePage() {
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [stepMode, setStepMode] = useState<'budget_select' | 'lesson' | 'quiz' | 'completed'>('budget_select');
 
+  const [currentLesson, setCurrentLesson] = useState<StructuredLesson | null>(null);
   const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
   const [currentAttemptId, setCurrentAttemptId] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
-
-  const userId = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') || 'user_default' : 'user_default';
+  const [lessonLoading, setLessonLoading] = useState<boolean>(false);
+  const [userId, setUserId] = useState<string>('');
 
   useEffect(() => {
-    async function init() {
+    async function initUser() {
+      let uid = typeof window !== 'undefined' ? localStorage.getItem('active_user_id') : null;
+      if (!uid) {
+        try {
+          const u = await registerUser('thevyanshu', 'Divyanshu');
+          uid = u.id;
+          localStorage.setItem('active_user_id', u.id);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      if (uid) {
+        setUserId(uid);
+      }
+    }
+    initUser();
+  }, []);
+
+  useEffect(() => {
+    if (!userId || !courseId) return;
+
+    async function initCourse() {
       try {
+        setLoading(true);
         const c = await fetchCourse(courseId);
         setCourse(c);
         const recs = await fetchRecommendations(courseId, userId);
@@ -49,16 +75,34 @@ export default function LearnCoursePage() {
         setLoading(false);
       }
     }
-    init();
+    initCourse();
   }, [courseId, userId]);
 
+  const loadLessonForActivity = async (conceptId: string) => {
+    if (!userId) return;
+    try {
+      setLessonLoading(true);
+      const lesson = await fetchPersonalizedLesson(userId, conceptId);
+      setCurrentLesson(lesson);
+    } catch (e) {
+      console.error('Error fetching lesson:', e);
+      setCurrentLesson(null);
+    } finally {
+      setLessonLoading(false);
+    }
+  };
+
   const handleStartSession = async () => {
+    if (!userId) return;
     try {
       setLoading(true);
       const sess = await planSession(userId, courseId, timeBudget);
       setSession(sess);
       setCurrentStepIndex(0);
       setStepMode('lesson');
+      if (sess.planned_activities.length > 0) {
+        await loadLessonForActivity(sess.planned_activities[0].concept_id);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -67,7 +111,7 @@ export default function LearnCoursePage() {
   };
 
   const handleProceedToQuiz = async () => {
-    if (!session || !session.planned_activities[currentStepIndex]) return;
+    if (!session || !session.planned_activities[currentStepIndex] || !userId) return;
     const act = session.planned_activities[currentStepIndex];
     try {
       setLoading(true);
@@ -83,22 +127,31 @@ export default function LearnCoursePage() {
   };
 
   const handleAnswerSubmit = async (answer: string, confidence: number) => {
-    if (!currentAttemptId || !currentQuestion) return { is_correct: false, feedback: '', delta_mastery: 0 };
+    if (!currentAttemptId || !currentQuestion)
+      return { is_correct: false, feedback: '', delta_mastery: 0 };
     return await submitAnswer(currentAttemptId, currentQuestion.id, answer);
   };
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
     if (!session) return;
-    if (currentStepIndex + 1 < session.planned_activities.length) {
-      setCurrentStepIndex((prev) => prev + 1);
+    const nextIdx = currentStepIndex + 1;
+    if (nextIdx < session.planned_activities.length) {
+      setCurrentStepIndex(nextIdx);
       setStepMode('lesson');
+      const nextAct = session.planned_activities[nextIdx];
+      await loadLessonForActivity(nextAct.concept_id);
     } else {
       setStepMode('completed');
     }
   };
 
   if (loading && !session) {
-    return <div className="p-16 text-center text-slate-500">Preparing learning sequence...</div>;
+    return (
+      <div className="p-16 text-center text-slate-400">
+        <Sparkles className="w-8 h-8 mx-auto mb-3 animate-spin text-indigo-400" />
+        Preparing learning sequence...
+      </div>
+    );
   }
 
   const currentActivity = session?.planned_activities[currentStepIndex];
@@ -107,7 +160,10 @@ export default function LearnCoursePage() {
     <div className="space-y-8 max-w-5xl mx-auto">
       {/* Top Header */}
       <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-        <Link href="/" className="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors">
+        <Link
+          href="/"
+          className="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+        >
           <ArrowLeft className="w-4 h-4" /> Back to Courses
         </Link>
         {session && (
@@ -173,16 +229,42 @@ export default function LearnCoursePage() {
 
       {/* Step Mode 2: Lesson Presentation */}
       {stepMode === 'lesson' && currentActivity && (
-        <LessonReader
-          title={`Understanding ${currentActivity.concept_name}`}
-          overview={`${currentActivity.concept_name} is an essential building block in computer science and programming.`}
-          codeExample={`# Code demonstrating ${currentActivity.concept_name}\nprint("Learning ${currentActivity.concept_name}...")`}
-          analogy={`Think of ${currentActivity.concept_name} as a fundamental construct that enables modular and reliable code.`}
-          commonMisconceptions={`Be mindful of syntax, scoping, and edge cases when implementing ${currentActivity.concept_name}.`}
-          keyTakeaway={`${currentActivity.concept_name} provides clean structure and predictable behavior.`}
-          strategyUsed={currentActivity.activity_type}
-          onProceedToQuiz={handleProceedToQuiz}
-        />
+        <>
+          {lessonLoading ? (
+            <div className="p-20 text-center text-slate-400 space-y-3">
+              <Sparkles className="w-8 h-8 mx-auto animate-pulse text-indigo-400" />
+              <p className="text-sm font-medium">
+                Generating personalized lesson for {currentActivity.concept_name}...
+              </p>
+            </div>
+          ) : (
+            <LessonReader
+              title={currentLesson?.title || `Understanding ${currentActivity.concept_name}`}
+              overview={
+                currentLesson?.overview ||
+                `${currentActivity.concept_name} is an essential building block in Python programming.`
+              }
+              codeExample={
+                currentLesson?.code_example ||
+                `# Demonstration of ${currentActivity.concept_name}\nprint("Learning ${currentActivity.concept_name}...")`
+              }
+              analogy={
+                currentLesson?.analogy ||
+                `Think of ${currentActivity.concept_name} as a fundamental construct that enables modular and reliable code.`
+              }
+              commonMisconceptions={
+                currentLesson?.common_misconceptions ||
+                `Be mindful of syntax, scoping, and edge cases when implementing ${currentActivity.concept_name}.`
+              }
+              keyTakeaway={
+                currentLesson?.key_takeaway ||
+                `${currentActivity.concept_name} provides clean structure and predictable behavior.`
+              }
+              strategyUsed={currentLesson?.strategy_used || currentActivity.activity_type}
+              onProceedToQuiz={handleProceedToQuiz}
+            />
+          )}
+        </>
       )}
 
       {/* Step Mode 3: Quiz Assessment */}
