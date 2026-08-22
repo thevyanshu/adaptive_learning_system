@@ -1,12 +1,49 @@
-"""Pedagogical content generation service delivering structured educational lessons."""
+"""Pedagogical content generation service delivering structured educational lessons with adaptive teaching strategies (V1.8)."""
 
 import logging
+from enum import Enum
 
 from pydantic import BaseModel, Field
 
 from app.llm.client import GroqLLMClient
 
 logger = logging.getLogger(__name__)
+
+
+class TeachingStrategy(str, Enum):
+    """Pedagogical strategies adapted to learner cognitive state and misconceptions."""
+
+    EXPLANATION_FIRST = "explanation_first"  # High theory / analytical learners
+    WORKED_EXAMPLE = "worked_example"  # Beginners / low confidence needing code walk-throughs
+    ANALOGY_FIRST = "analogy_first"  # Abstract concepts / visual intuition
+    SOCRATIC = "socratic"  # Intermediate practicing learners
+    PRACTICE_FIRST = "practice_first"  # High recall / low application learners
+
+
+def select_teaching_strategy(
+    learner_mastery: float,
+    learner_confidence: float = 0.5,
+    prior_misconceptions_count: int = 0,
+) -> TeachingStrategy:
+    """Select the optimal pedagogical strategy based on learner profile and misconception history."""
+    if prior_misconceptions_count >= 2:
+        return TeachingStrategy.WORKED_EXAMPLE
+
+    if learner_mastery < 0.30:
+        return (
+            TeachingStrategy.ANALOGY_FIRST
+            if learner_confidence < 0.50
+            else TeachingStrategy.WORKED_EXAMPLE
+        )
+    elif learner_mastery < 0.70:
+        return (
+            TeachingStrategy.SOCRATIC
+            if learner_confidence >= 0.60
+            else TeachingStrategy.EXPLANATION_FIRST
+        )
+    else:
+        return TeachingStrategy.PRACTICE_FIRST
+
 
 LESSON_GENERATION_SYSTEM_PROMPT = """You are an expert computer science educator and tutor.
 Your goal is to teach computer science concepts clearly, intuitively, and engagingly.
@@ -19,7 +56,7 @@ Structure every lesson using the following pedagogical elements:
 5. Common Misconceptions: Pitfalls or beginner bugs to watch out for.
 6. Key Takeaway: A single crisp takeaway sentence to remember.
 
-Tailor the depth and technical terminology to the learner's estimated mastery level (0.0=complete beginner, 0.5=intermediate, 0.8=advanced).
+Tailor the depth and technical terminology to the learner's estimated mastery level (0.0=complete beginner, 0.5=intermediate, 0.8=advanced) and chosen teaching strategy.
 """
 
 
@@ -32,11 +69,15 @@ class StructuredLessonSchema(BaseModel):
     analogy: str = Field(description="Real-world analogy grounding the abstract technical concept")
     common_misconceptions: str = Field(description="Frequent beginner mistakes or edge cases")
     key_takeaway: str = Field(description="One-sentence key takeaway to remember")
+    strategy_used: TeachingStrategy = Field(
+        default=TeachingStrategy.EXPLANATION_FIRST, description="Pedagogical strategy applied"
+    )
 
     def to_markdown(self) -> str:
         """Render the structured lesson as formatted GitHub-style markdown."""
         return (
             f"# {self.title}\n\n"
+            f"*[Strategy: {self.strategy_used.value.replace('_', ' ').title()}]*\n\n"
             f"## Overview\n{self.overview}\n\n"
             f"## Code in Action\n```python\n{self.code_example}\n```\n\n"
             f"## Intuition & Analogy\n> {self.analogy}\n\n"
@@ -46,7 +87,7 @@ class StructuredLessonSchema(BaseModel):
 
 
 class ContentService:
-    """Service providing on-demand pedagogical lesson generation using Groq LLM."""
+    """Service providing on-demand pedagogical lesson generation using Groq LLM with adaptive strategies."""
 
     def __init__(self, llm_client: GroqLLMClient | None = None) -> None:
         self.llm_client = llm_client or GroqLLMClient()
@@ -56,17 +97,27 @@ class ContentService:
         concept_name: str,
         concept_description: str,
         learner_mastery: float = 0.0,
+        learner_confidence: float = 0.5,
+        prior_misconceptions_count: int = 0,
+        strategy_override: TeachingStrategy | None = None,
     ) -> StructuredLessonSchema:
-        """Generate a personalized, structured educational lesson for a concept."""
+        """Generate a personalized, structured educational lesson with adaptive pedagogical strategy."""
+        strategy = strategy_override or select_teaching_strategy(
+            learner_mastery=learner_mastery,
+            learner_confidence=learner_confidence,
+            prior_misconceptions_count=prior_misconceptions_count,
+        )
+
         prompt = (
             f"Concept: {concept_name}\n"
             f"Description: {concept_description}\n"
-            f"Learner Current Mastery: {learner_mastery:.2f} (0.0 to 1.0)\n\n"
-            f"Generate a complete, structured pedagogical lesson."
+            f"Learner Current Mastery: {learner_mastery:.2f} (0.0 to 1.0)\n"
+            f"Pedagogical Strategy: {strategy.value}\n\n"
+            f"Generate a complete, structured pedagogical lesson adhering to the '{strategy.value}' strategy."
         )
 
         logger.info(
-            f"Generating pedagogical lesson for '{concept_name}' (mastery={learner_mastery:.2f})..."
+            f"Generating pedagogical lesson for '{concept_name}' (strategy={strategy.value}, mastery={learner_mastery:.2f})..."
         )
 
         try:
@@ -75,6 +126,7 @@ class ContentService:
                 response_model=StructuredLessonSchema,
                 system_prompt=LESSON_GENERATION_SYSTEM_PROMPT,
             )
+            lesson.strategy_used = strategy
             return lesson
         except Exception as exc:
             logger.error(
@@ -87,4 +139,5 @@ class ContentService:
                 analogy=f"Think of {concept_name} as a fundamental building block in code architecture.",
                 common_misconceptions=f"Be careful with syntax and scope when working with {concept_name}.",
                 key_takeaway=f"{concept_name} enables clean, modular, and efficient programming.",
+                strategy_used=strategy,
             )

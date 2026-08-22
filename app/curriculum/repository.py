@@ -118,6 +118,7 @@ class ConceptRepository:
             select(Concept)
             .where(Concept.id == concept_id)
             .options(
+                selectinload(Concept.topic),
                 selectinload(Concept.prerequisite_associations).selectinload(
                     ConceptDependency.prerequisite
                 ),
@@ -135,6 +136,7 @@ class ConceptRepository:
             select(Concept)
             .where(Concept.slug == concept_slug)
             .options(
+                selectinload(Concept.topic),
                 selectinload(Concept.prerequisite_associations).selectinload(
                     ConceptDependency.prerequisite
                 ),
@@ -153,6 +155,7 @@ class ConceptRepository:
             .join(Topic, Concept.topic_id == Topic.id)
             .where(Topic.course_id == course_id, Concept.slug == concept_slug)
             .options(
+                selectinload(Concept.topic),
                 selectinload(Concept.prerequisite_associations).selectinload(
                     ConceptDependency.prerequisite
                 ),
@@ -172,6 +175,7 @@ class ConceptRepository:
             .where(Topic.course_id == course_id)
             .order_by(Topic.order_index, Concept.order_index)
             .options(
+                selectinload(Concept.topic),
                 selectinload(Concept.prerequisite_associations).selectinload(
                     ConceptDependency.prerequisite
                 ),
@@ -189,6 +193,12 @@ class ConceptDependencyRepository:
 
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
+
+    async def create(self, dependency: ConceptDependency) -> ConceptDependency:
+        """Persist a new concept dependency."""
+        self.session.add(dependency)
+        await self.session.flush()
+        return dependency
 
     async def add_dependency(
         self,

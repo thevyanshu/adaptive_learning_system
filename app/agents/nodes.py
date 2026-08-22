@@ -10,6 +10,7 @@ from app.assessment.models import Question
 from app.assessment.repository import QuestionRepository
 from app.assessment.selector import QuestionSelector
 from app.content.service import ContentService
+from app.curriculum.recommender import ConceptRecommender
 from app.curriculum.repository import ConceptRepository
 from app.learner.service import LearnerService
 
@@ -55,10 +56,11 @@ async def select_concept_node(
     state: LearningWorkflowState,
     session: AsyncSession,
 ) -> dict:
-    """Deterministically select the next concept to teach/assess using DAG topological order and prerequisites."""
+    """Deterministically select the next concept using ConceptRecommender multi-factor ranking."""
     if state.get("is_finished"):
         return {}
 
+    user_id = state["user_id"]
     course_id = state["course_id"]
     step_count = state.get("step_count", 0)
     max_steps = state.get("max_steps", 10)
@@ -69,62 +71,34 @@ async def select_concept_node(
             "finish_reason": f"Target step limit of {max_steps} reached for this learning session.",
         }
 
-    concept_repo = ConceptRepository(session)
-    all_concepts = await concept_repo.list_by_course(course_id)
+    recommender = ConceptRecommender(session)
+    recommendations = await recommender.recommend_concepts(
+        user_id=user_id,
+        course_id=course_id,
+        limit=5,
+    )
 
-    mastery_map = state.get("concept_mastery_map", {})
-    status_map = state.get("concept_status_map", {})
-
-    # Check if all concepts are mastered
-    unmastered = [c for c in all_concepts if status_map.get(c.id, "unlearned") != "mastered"]
-    if not unmastered:
+    if not recommendations:
         return {
             "is_finished": True,
             "finish_reason": "All concepts in this course are mastered! Course completed successfully!",
         }
 
-    # Deterministic selection: find concepts whose prerequisites are all mastered (or practicing >= 0.5)
-    eligible_candidates: list[tuple[any, str]] = []
+    # Pick highest ranked recommendation
+    top_rec = recommendations[0]
 
-    for concept in unmastered:
-        prereqs = concept.prerequisites
-        if not prereqs:
-            eligible_candidates.append(
-                (concept, f"Foundational concept '{concept.name}' with no prerequisites.")
-            )
-            continue
+    concept_repo = ConceptRepository(session)
+    chosen_concept = await concept_repo.get_by_id(top_rec.concept_id)
 
-        prereqs_satisfied = True
-        unsatisfied_names = []
-        for p in prereqs:
-            p_status = status_map.get(p.id, "unlearned")
-            p_mastery = mastery_map.get(p.id, 0.0)
-            if p_status != "mastered" and p_mastery < 0.5:
-                prereqs_satisfied = False
-                unsatisfied_names.append(p.name)
+    if not chosen_concept:
+        raise ValueError(f"Recommended concept '{top_rec.concept_id}' not found")
 
-        if prereqs_satisfied:
-            reason = f"Prerequisites for '{concept.name}' ({', '.join(p.name for p in prereqs)}) are satisfied."
-            eligible_candidates.append((concept, reason))
-
-    if not eligible_candidates:
-        # Fallback to the first unmastered concept
-        chosen_concept = unmastered[0]
-        reason = f"Advancing through sequence on '{chosen_concept.name}'."
-    else:
-        # Rank eligible candidates: 'needs_review' > 'unlearned' > 'practicing'
-        def candidate_priority(item: tuple[any, str]) -> tuple[int, float]:
-            concept, _ = item
-            status = status_map.get(concept.id, "unlearned")
-            mastery = mastery_map.get(concept.id, 0.0)
-            priority_tier = 0 if status == "needs_review" else 1 if status == "unlearned" else 2
-            return (priority_tier, mastery)
-
-        eligible_candidates.sort(key=candidate_priority)
-        chosen_concept, reason = eligible_candidates[0]
+    reason = top_rec.summary
 
     logs = list(state.get("logs", []))
-    logs.append(f"Concept Selected: '{chosen_concept.name}' ({chosen_concept.slug}) - {reason}")
+    logs.append(
+        f"Concept Selected: '{chosen_concept.name}' ({chosen_concept.slug}) [Priority: {top_rec.priority_level}] - {reason}"
+    )
 
     return {
         "current_concept_id": chosen_concept.id,
@@ -133,6 +107,8 @@ async def select_concept_node(
         "current_concept_description": chosen_concept.description,
         "concept_difficulty": chosen_concept.difficulty,
         "selection_reason": reason,
+        "recommendation_reasons": top_rec.reasons,
+        "recommendation_score": top_rec.score,
         "logs": logs,
     }
 

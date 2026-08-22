@@ -23,6 +23,8 @@ class LearningWorkflowState(TypedDict, total=False):
     concept_mastery_map: dict[str, float]
     concept_status_map: dict[str, str]
     selection_reason: str | None
+    recommendation_reasons: list[str]
+    recommendation_score: float
 
     # Pedagogical Lesson Output
     lesson_title: str | None

@@ -54,7 +54,7 @@ class Topic(Base, UUIDMixin, TimestampMixin):
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
     order_index: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
-    course: Mapped["Course"] = relationship("Course", back_populates="topics")
+    course: Mapped["Course"] = relationship("Course", back_populates="topics", lazy="selectin")
     concepts: Mapped[list["Concept"]] = relationship(
         "Concept",
         back_populates="topic",
@@ -91,7 +91,7 @@ class Concept(Base, UUIDMixin, TimestampMixin):
     )
     order_index: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
-    topic: Mapped["Topic"] = relationship("Topic", back_populates="concepts")
+    topic: Mapped["Topic"] = relationship("Topic", back_populates="concepts", lazy="selectin")
 
     # Prerequisites: concepts that MUST be known before learning this concept
     prerequisite_associations: Mapped[list["ConceptDependency"]] = relationship(

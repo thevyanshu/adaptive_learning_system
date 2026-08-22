@@ -434,19 +434,19 @@ This is a required MVP feature.
 
 ## 8.1 Return Detection
 
-- [ ] `PENDING` Detect previous learning sessions
-- [ ] `PENDING` Detect last activity
-- [ ] `PENDING` Identify concepts not recently assessed
-- [ ] `PENDING` Identify weak concepts
+- [x] `DONE` Detect previous learning sessions
+- [x] `DONE` Detect last activity
+- [x] `DONE` Identify concepts not recently assessed
+- [x] `DONE` Identify weak concepts
 
 ## 8.2 Diagnostic Assessment
 
-- [ ] `PENDING` Select a small diagnostic set
-- [ ] `PENDING` Keep diagnostic short
-- [ ] `PENDING` Cover high-priority concepts
-- [ ] `PENDING` Evaluate diagnostic
-- [ ] `PENDING` Update learner state
-- [ ] `PENDING` Resume learning from updated state
+- [x] `DONE` Select a small diagnostic set
+- [x] `DONE` Keep diagnostic short
+- [x] `DONE` Cover high-priority concepts
+- [x] `DONE` Evaluate diagnostic
+- [x] `DONE` Update learner state
+- [x] `DONE` Resume learning from updated state
 
 Expected flow:
 
@@ -488,19 +488,19 @@ Example:
 }
 ```
 
-- [ ] `PENDING` Define recommendation explanation schema
-- [ ] `PENDING` Store recommendation reasons
-- [ ] `PENDING` Display reasons in CLI
-- [ ] `PENDING` Add tests
+- [x] `DONE` Define recommendation explanation schema
+- [x] `DONE` Store recommendation reasons
+- [x] `DONE` Display reasons in CLI
+- [x] `DONE` Add tests
 
 ## 9.2 LangSmith
 
-- [ ] `PENDING` Enable LangSmith tracing
-- [ ] `PENDING` Trace LangGraph runs
-- [ ] `PENDING` Trace LLM calls
-- [ ] `PENDING` Capture latency
-- [ ] `PENDING` Capture failures
-- [ ] `PENDING` Verify trace visibility
+- [x] `DONE` Enable LangSmith tracing
+- [x] `DONE` Trace LangGraph runs
+- [x] `DONE` Trace LLM calls
+- [x] `DONE` Capture latency
+- [x] `DONE` Capture failures
+- [x] `DONE` Verify trace visibility
 
 ---
 
@@ -508,18 +508,18 @@ Example:
 
 Do not start V1 until all of the following work:
 
-- [ ] `PENDING` New learner can start a course
-- [ ] `PENDING` Course has a concept graph
-- [ ] `PENDING` Questions map to concepts
-- [ ] `PENDING` Learning generates events
-- [ ] `PENDING` Assessment updates learner state
-- [ ] `PENDING` Learner state persists in PostgreSQL
-- [ ] `PENDING` LangGraph orchestrates the learning loop
-- [ ] `PENDING` CLI supports end-to-end learning
-- [ ] `PENDING` Returning learner receives a diagnostic
-- [ ] `PENDING` System resumes from updated knowledge state
-- [ ] `PENDING` Recommendation reasons are visible
-- [ ] `PENDING` Tests cover core deterministic logic
+- [x] `DONE` New learner can start a course
+- [x] `DONE` Course has a concept graph
+- [x] `DONE` Questions map to concepts
+- [x] `DONE` Learning generates events
+- [x] `DONE` Assessment updates learner state
+- [x] `DONE` Learner state persists in PostgreSQL
+- [x] `DONE` LangGraph orchestrates the learning loop
+- [x] `DONE` CLI supports end-to-end learning
+- [x] `DONE` Returning learner receives a diagnostic
+- [x] `DONE` System resumes from updated knowledge state
+- [x] `DONE` Recommendation reasons are visible
+- [x] `DONE` Tests cover core deterministic logic
 
 ---
 
@@ -533,49 +533,49 @@ Goal:
 
 # V1.1 — Improved Mastery Model
 
-- [ ] `PENDING` Add configurable evidence weighting
-- [ ] `PENDING` Incorporate question difficulty
-- [ ] `PENDING` Incorporate response correctness
-- [ ] `PENDING` Incorporate recency
-- [ ] `PENDING` Incorporate response time
-- [ ] `PENDING` Incorporate confidence
-- [ ] `PENDING` Add mastery update versioning
-- [ ] `PENDING` Add regression tests for mastery behavior
+- [x] `DONE` Add configurable evidence weighting
+- [x] `DONE` Incorporate question difficulty
+- [x] `DONE` Incorporate response correctness
+- [x] `DONE` Incorporate recency
+- [x] `DONE` Incorporate response time
+- [x] `DONE` Incorporate confidence
+- [x] `DONE` Add mastery update versioning
+- [x] `DONE` Add regression tests for mastery behavior
 
 ---
 
 # V1.2 — Confidence Model
 
-- [ ] `PENDING` Ask confidence after selected questions
-- [ ] `PENDING` Persist confidence
-- [ ] `PENDING` Calculate confidence vs actual performance
-- [ ] `PENDING` Detect overconfidence
-- [ ] `PENDING` Detect underconfidence
-- [ ] `PENDING` Add calibration metrics
-- [ ] `PENDING` Use calibration when selecting activities
+- [x] `DONE` Ask confidence after selected questions
+- [x] `DONE` Persist confidence
+- [x] `DONE` Calculate confidence vs actual performance
+- [x] `DONE` Detect overconfidence
+- [x] `DONE` Detect underconfidence
+- [x] `DONE` Add calibration metrics
+- [x] `DONE` Use calibration when selecting activities
 
 ---
 
 # V1.3 — Adaptive Difficulty
 
-- [ ] `PENDING` Normalize difficulty to 0–1
-- [ ] `PENDING` Create difficulty bands
-- [ ] `PENDING` Select questions close to learner ability
-- [ ] `PENDING` Increase difficulty after strong performance
-- [ ] `PENDING` Decrease difficulty after weak performance
-- [ ] `PENDING` Prevent oscillation from noisy answers
-- [ ] `PENDING` Add adaptive difficulty tests
+- [x] `DONE` Normalize difficulty to 0–1
+- [x] `DONE` Create difficulty bands
+- [x] `DONE` Select questions close to learner ability
+- [x] `DONE` Increase difficulty after strong performance
+- [x] `DONE` Decrease difficulty after weak performance
+- [x] `DONE` Prevent oscillation from noisy answers
+- [x] `DONE` Add adaptive difficulty tests
 
 ---
 
 # V1.4 — Prerequisite-Aware Curriculum
 
-- [ ] `PENDING` Implement prerequisite traversal
-- [ ] `PENDING` Detect prerequisite weakness
-- [ ] `PENDING` Prevent progression when prerequisites are critically weak
-- [ ] `PENDING` Allow override for strong evidence
-- [ ] `PENDING` Add prerequisite selection scoring
-- [ ] `PENDING` Add tests for prerequisite scenarios
+- [x] `DONE` Implement prerequisite traversal
+- [x] `DONE` Detect prerequisite weakness
+- [x] `DONE` Prevent progression when prerequisites are critically weak
+- [x] `DONE` Allow override for strong evidence
+- [x] `DONE` Add prerequisite selection scoring
+- [x] `DONE` Add tests for prerequisite scenarios
 
 ---
 
@@ -591,25 +591,25 @@ AssessmentGraph
 ReviewGraph
 ```
 
-- [ ] `PENDING` Extract diagnostic workflow into subgraph
-- [ ] `PENDING` Extract teaching workflow into subgraph
-- [ ] `PENDING` Extract assessment workflow into subgraph
-- [ ] `PENDING` Extract review workflow into subgraph
-- [ ] `PENDING` Create orchestrator graph
-- [ ] `PENDING` Define clear input/output contracts for each subgraph
+- [x] `DONE` Extract diagnostic workflow into subgraph
+- [x] `DONE` Extract teaching workflow into subgraph
+- [x] `DONE` Extract assessment workflow into subgraph
+- [x] `DONE` Extract review workflow into subgraph
+- [x] `DONE` Create orchestrator graph
+- [x] `DONE` Define clear input/output contracts for each subgraph
 
 ---
 
 # V1.6 — Misconception Detection
 
-- [ ] `PENDING` Create `UserMisconception`
-- [ ] `PENDING` Design misconception taxonomy
-- [ ] `PENDING` Extract misconceptions from incorrect answers
-- [ ] `PENDING` Store misconception confidence
-- [ ] `PENDING` Count repeated misconceptions
-- [ ] `PENDING` Track misconception resolution
-- [ ] `PENDING` Generate targeted remediation
-- [ ] `PENDING` Add misconception evaluation tests
+- [x] `DONE` Create `UserMisconception`
+- [x] `DONE` Design misconception taxonomy
+- [x] `DONE` Extract misconceptions from incorrect answers
+- [x] `DONE` Store misconception confidence
+- [x] `DONE` Count repeated misconceptions
+- [x] `DONE` Track misconception resolution
+- [x] `DONE` Generate targeted remediation
+- [x] `DONE` Add misconception evaluation tests
 
 ---
 
@@ -625,24 +625,24 @@ Analyze
 Create
 ```
 
-- [ ] `PENDING` Add objective model
-- [ ] `PENDING` Map questions to objectives
-- [ ] `PENDING` Track objective mastery
-- [ ] `PENDING` Detect theory-vs-application gaps
-- [ ] `PENDING` Use objective gaps in curriculum selection
+- [x] `DONE` Add objective model
+- [x] `DONE` Map questions to objectives
+- [x] `DONE` Track objective mastery
+- [x] `DONE` Detect theory-vs-application gaps
+- [x] `DONE` Use objective gaps in curriculum selection
 
 ---
 
 # V1.8 — Adaptive Teaching Strategy
 
-- [ ] `PENDING` Define teaching strategies
-- [ ] `PENDING` Add explanation
-- [ ] `PENDING` Add worked example
-- [ ] `PENDING` Add analogy
-- [ ] `PENDING` Add Socratic questioning
-- [ ] `PENDING` Add practice-first teaching
-- [ ] `PENDING` Choose strategy from learner state
-- [ ] `PENDING` Add teaching-strategy evaluation
+- [x] `DONE` Define teaching strategies
+- [x] `DONE` Add explanation
+- [x] `DONE` Add worked example
+- [x] `DONE` Add analogy
+- [x] `DONE` Add Socratic questioning
+- [x] `DONE` Add practice-first teaching
+- [x] `DONE` Choose strategy from learner state
+- [x] `DONE` Add teaching-strategy evaluation
 
 ---
 
@@ -650,16 +650,16 @@ Create
 
 Create offline deterministic scenarios.
 
-- [ ] `PENDING` Create synthetic learner scenarios
-- [ ] `PENDING` Create expected concept-selection labels
-- [ ] `PENDING` Create expected difficulty labels
-- [ ] `PENDING` Create prerequisite scenarios
-- [ ] `PENDING` Create misconception scenarios
-- [ ] `PENDING` Implement automated evaluation runner
-- [ ] `PENDING` Measure next-concept accuracy
-- [ ] `PENDING` Measure prerequisite violation rate
-- [ ] `PENDING` Measure mastery update consistency
-- [ ] `PENDING` Measure assessment consistency
+- [x] `DONE` Create synthetic learner scenarios
+- [x] `DONE` Create expected concept-selection labels
+- [x] `DONE` Create expected difficulty labels
+- [x] `DONE` Create prerequisite scenarios
+- [x] `DONE` Create misconception scenarios
+- [x] `DONE` Implement automated evaluation runner
+- [x] `DONE` Measure next-concept accuracy
+- [x] `DONE` Measure prerequisite violation rate
+- [x] `DONE` Measure mastery update consistency
+- [x] `DONE` Measure assessment consistency
 
 ---
 
@@ -987,14 +987,40 @@ GET /api/health
 
 ---
 
-# V3.9 — Vercel Deployment
+# V3.9 — Web Frontend
 
-- [ ] `PENDING` Create `api/index.py`
-- [ ] `PENDING` Configure Vercel deployment
-- [ ] `PENDING` Configure environment variables
-- [ ] `PENDING` Configure production database
+Build a modern, responsive web application for the learner dashboard and interactive learning loop.
+
+Key UI views:
+
+```text
+/                  Course selection & learner profile
+/learn/[course]    Interactive learning session (lesson, quiz, instant grading)
+/dashboard         Knowledge DAG graph visualizer & concept mastery matrix
+/diagnostic        Returning learner diagnostic calibration quiz
+/studio            Course creator (PDF/URL/Prompt to curriculum)
+```
+
+- [ ] `PENDING` Initialize Next.js 14+ / TypeScript frontend with TailwindCSS / Vanilla CSS
+- [ ] `PENDING` Build interactive Knowledge Graph visualizer (concept DAG nodes & prerequisite links)
+- [ ] `PENDING` Build pedagogical Lesson reader with markdown & syntax highlighting
+- [ ] `PENDING` Build Assessment Question quiz UI (MCQ, True/False, Short Answer)
+- [ ] `PENDING` Build real-time mastery delta animations and progress bars
+- [ ] `PENDING` Build Returning Learner diagnostic modal & calibration view
+- [ ] `PENDING` Integrate with FastAPI backend endpoints via typed API client
+- [ ] `PENDING` Add responsive layout & dark mode theme
+- [ ] `PENDING` Add frontend component tests
+
+---
+
+# V3.10 — Full-Stack Vercel Deployment
+
+- [ ] `PENDING` Create `api/index.py` for FastAPI serverless adapter
+- [ ] `PENDING` Configure Next.js frontend build on Vercel
+- [ ] `PENDING` Configure environment variables on Vercel (`GROQ_API_KEY`, `DATABASE_URL`, `LANGCHAIN_*`)
+- [ ] `PENDING` Configure production PostgreSQL database
 - [ ] `PENDING` Deploy staging environment
-- [ ] `PENDING` Run API smoke tests
+- [ ] `PENDING` Run API and frontend smoke tests
 - [ ] `PENDING` Deploy production
 - [ ] `PENDING` Verify Groq connectivity in production
 - [ ] `PENDING` Verify PostgreSQL connectivity in production
@@ -1007,6 +1033,47 @@ GET /api/health
 These are intentionally deferred until after V3.
 
 The baseline learner model and evaluation framework must exist before experimenting with these approaches.
+
+---
+
+# Advanced 0 — Dynamic Curriculum & Question Synthesizer
+
+Synthesize full course curricula, prerequisite DAGs, and question banks directly from external sources (PDFs, documentation URLs, Markdown, and custom prompts) into validated YAML files and database entries.
+
+Pipeline:
+
+```text
+PDF / URL / Prompt
+    ↓
+Text extraction & chunking
+    ↓
+LLM curriculum DAG synthesis
+    ↓
+DAG cycle validation
+    ↓
+Question bank auto-generation
+    ↓
+YAML export & database ingestion
+```
+
+- [ ] `PENDING` Add document text extractor for PDFs (`pypdf` / `pdfplumber`)
+- [ ] `PENDING` Add URL content scraper and markdown extractor
+- [ ] `PENDING` Support raw text, markdown documents, and syllabus outlines
+- [ ] `PENDING` Handle chunking, preprocessing, and token budgeting for large source documents
+- [ ] `PENDING` Define structured LLM extraction schema for courses, topics, and concepts
+- [ ] `PENDING` Infer prerequisite relationships and dependency directions from source content
+- [ ] `PENDING` Enforce DAG cycle validation with `validate_dag()`
+- [ ] `PENDING` Auto-resolve or prune cyclic dependencies
+- [ ] `PENDING` Assign initial normalized difficulty estimates
+- [ ] `PENDING` Generate comprehensive question bank across concepts (MCQ, True/False, Short Answer)
+- [ ] `PENDING` Distribute questions across difficulty tiers (easy, medium, hard)
+- [ ] `PENDING` Validate question options, unambiguous single correct answers, and explanations
+- [ ] `PENDING` Deduplicate and filter low-quality questions
+- [ ] `PENDING` Export clean, version-controlled YAML files to `data/courses/{slug}.yaml`
+- [ ] `PENDING` Export corresponding question bank YAML to `data/questions/{slug}_questions.yaml`
+- [ ] `PENDING` Provide transactional database ingestion pipeline
+- [ ] `PENDING` Add CLI command `python -m app.cli create-course --pdf <path> --url <url> --prompt <topic>`
+- [ ] `PENDING` Add unit and integration tests for document extraction, DAG synthesis, and YAML roundtrip
 
 ---
 
@@ -1242,7 +1309,7 @@ The coding agent should follow these rules:
 7. Prefer small, testable modules over large agent files.
 8. Add tests with every meaningful feature.
 9. Keep database migrations versioned.
-10. Do not add a frontend until explicitly requested.
+10. Build the web frontend in V3.9 as specified in the roadmap.
 11. Use the terminal CLI as the primary MVP interface.
 12. Use Groq with `openai/gpt-oss-120b` through configuration.
 13. Use LangGraph for orchestration.
@@ -1256,9 +1323,9 @@ The coding agent should follow these rules:
 Set these manually as work progresses.
 
 ```yaml
-phase: "PHASE 8"
-overall_status: "IN_PROGRESS"
-current_task: "PHASE 8 — MVP: Returning Learner / Diagnostic (8.1 Return Detection, 8.2 Diagnostic Assessment Set, 8.3 Knowledge State Reset / Calibration)"
+phase: "V1 COMPLETE (Adaptive Learning Complete)"
+overall_status: "READY_FOR_V2"
+current_task: "V2.1 — Rich Concept State (overall_mastery, recall_mastery, application_mastery, analysis_mastery, stability, misconception_count)"
 blocked_tasks: []
-last_completed_task: "PHASE 7 — MVP: Terminal Experience"
+last_completed_task: "V1.9 — Evaluation Framework (V1 ADAPTIVE LEARNING MILESTONE COMPLETE)"
 ```

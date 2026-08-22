@@ -1,6 +1,9 @@
-"""Deterministic mastery calculation algorithms and learner state transition rules."""
+"""Deterministic mastery calculation algorithms and learner state transition rules (V1.1)."""
 
+import math
 from dataclasses import dataclass
+
+MODEL_VERSION = "v1.1"
 
 
 @dataclass
@@ -14,6 +17,7 @@ class MasteryUpdateResult:
     correct_count: int
     evidence_score: float
     delta_mastery: float
+    model_version: str = MODEL_VERSION
 
     @property
     def previous_mastery(self) -> float:
@@ -26,48 +30,81 @@ def clamp(val: float, min_val: float = 0.0, max_val: float = 1.0) -> float:
     return max(min_val, min(val, max_val))
 
 
-def compute_evidence(is_correct: bool, difficulty: float = 0.5) -> float:
-    """Compute normalized evidence score for an assessment response.
+def compute_evidence(
+    is_correct: bool,
+    difficulty: float = 0.5,
+    response_time_ms: float | None = None,
+    self_reported_confidence: float | None = None,
+) -> float:
+    """Compute normalized evidence score incorporating difficulty, response time, and confidence.
 
     Args:
         is_correct: Whether the learner's response was correct.
         difficulty: Normalized difficulty of the question/concept (0.0 to 1.0).
+        response_time_ms: Response duration in milliseconds.
+        self_reported_confidence: Self-reported confidence score (0.0 to 1.0).
 
     Returns:
         Evidence score between 0.0 and 1.0.
     """
+    diff_clamped = clamp(difficulty)
+
     if is_correct:
-        # Solving harder questions yields higher positive evidence
-        return clamp(0.7 + (difficulty * 0.3))
+        # Base positive evidence scaled by difficulty
+        evidence = 0.70 + (diff_clamped * 0.30)
+
+        # Fast response bonus (< 6s indicates fluent recall)
+        if response_time_ms is not None and response_time_ms < 6000:
+            evidence += 0.05
+        # High confidence congruence bonus
+        if self_reported_confidence is not None and self_reported_confidence >= 0.75:
+            evidence += 0.03
     else:
-        # Failing easier questions yields stronger negative penalty
-        return clamp(0.0 + (difficulty * 0.15))
+        # Failing easier questions yields stronger penalty
+        evidence = 0.05 + (diff_clamped * 0.15)
+
+        # Overconfidence penalty: High self-reported confidence + wrong answer
+        if self_reported_confidence is not None and self_reported_confidence >= 0.75:
+            evidence -= 0.05
+
+    return clamp(evidence)
 
 
 def calculate_new_mastery(
     previous_mastery: float,
     evidence: float,
-    weight: float = 0.3,
+    weight: float = 0.30,
+    recency_days: float = 0.0,
 ) -> float:
-    """Update mastery using deterministic exponential moving average.
+    """Update mastery using exponential moving average with recency stability decay.
 
     Formula:
-        new_mastery = clamp((1.0 - weight) * previous_mastery + weight * evidence)
-
-    Args:
-        previous_mastery: Current estimated mastery (0.0 to 1.0).
-        evidence: Evidence score from current interaction (0.0 to 1.0).
-        weight: Learning rate / evidence weight (default 0.3).
+        decayed_prev = previous_mastery * exp(-0.01 * recency_days)
+        new_mastery = (1.0 - weight) * decayed_prev + weight * evidence
     """
-    new_mastery = (1.0 - weight) * previous_mastery + weight * evidence
+    # Slight decay for prolonged inactivity (> 3 days)
+    decay_factor = math.exp(-0.01 * max(0.0, recency_days - 3.0)) if recency_days > 3.0 else 1.0
+    effective_prev = clamp(previous_mastery * decay_factor)
+
+    new_mastery = (1.0 - weight) * effective_prev + weight * evidence
     return round(clamp(new_mastery), 3)
 
 
-def calculate_new_confidence(previous_confidence: float, attempt_count: int) -> float:
-    """Calculate statistical confidence based on observation sample size and previous confidence."""
+def calculate_new_confidence(
+    previous_confidence: float,
+    attempt_count: int,
+    self_reported_confidence: float | None = None,
+) -> float:
+    """Calculate statistical confidence based on observation count and self-assessment."""
     base = max(previous_confidence, 0.30)
     growth = 0.15 * attempt_count
-    return round(clamp(max(base, 0.30 + growth)), 3)
+    stat_conf = max(base, 0.30 + growth)
+
+    if self_reported_confidence is not None:
+        # Weighted blend of empirical observation (70%) and self-confidence (30%)
+        stat_conf = 0.70 * stat_conf + 0.30 * self_reported_confidence
+
+    return round(clamp(stat_conf), 3)
 
 
 def derive_concept_status(
@@ -76,15 +113,7 @@ def derive_concept_status(
     is_learned: bool = True,
     recent_failure: bool = False,
 ) -> str:
-    """Derive descriptive concept mastery state.
-
-    Statuses:
-        - 'unlearned': No learning or assessment interactions yet.
-        - 'learning': Concept taught or low mastery (< 0.40).
-        - 'practicing': Moderate mastery (0.40 <= mastery < 0.80).
-        - 'mastered': High mastery (>= 0.80) with multiple verified attempts.
-        - 'needs_review': Significant regression or failure after previous high mastery.
-    """
+    """Derive descriptive concept mastery state."""
     if attempt_count == 0 and not is_learned:
         return "unlearned"
 
@@ -107,14 +136,31 @@ def evaluate_mastery_step(
     correct_count: int,
     is_correct: bool,
     difficulty: float = 0.5,
+    response_time_ms: float | None = None,
+    self_reported_confidence: float | None = None,
+    recency_days: float = 0.0,
 ) -> MasteryUpdateResult:
-    """Perform a complete deterministic mastery update calculation."""
-    evidence = compute_evidence(is_correct, difficulty)
+    """Perform a complete deterministic V1.1 mastery update calculation."""
+    evidence = compute_evidence(
+        is_correct=is_correct,
+        difficulty=difficulty,
+        response_time_ms=response_time_ms,
+        self_reported_confidence=self_reported_confidence,
+    )
     new_attempts = attempt_count + 1
     new_correct = correct_count + (1 if is_correct else 0)
 
-    new_mastery = calculate_new_mastery(current_mastery, evidence, weight=0.3)
-    new_confidence = calculate_new_confidence(current_confidence, new_attempts)
+    new_mastery = calculate_new_mastery(
+        previous_mastery=current_mastery,
+        evidence=evidence,
+        weight=0.30,
+        recency_days=recency_days,
+    )
+    new_confidence = calculate_new_confidence(
+        previous_confidence=current_confidence,
+        attempt_count=new_attempts,
+        self_reported_confidence=self_reported_confidence,
+    )
     recent_failure = not is_correct and current_mastery >= 0.60
 
     new_status = derive_concept_status(
@@ -134,4 +180,5 @@ def evaluate_mastery_step(
         correct_count=new_correct,
         evidence_score=round(evidence, 3),
         delta_mastery=delta,
+        model_version=MODEL_VERSION,
     )

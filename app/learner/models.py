@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models for Users, UserConceptState, and LearningEvents."""
+"""SQLAlchemy ORM models for Users, UserConceptState, LearningEvents, and UserMisconceptions."""
 
 from datetime import UTC, datetime
 from typing import Any
@@ -12,6 +12,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
+    Text,
     UniqueConstraint,
     func,
 )
@@ -39,6 +40,12 @@ class User(Base, UUIDMixin, TimestampMixin):
     )
     events: Mapped[list["LearningEvent"]] = relationship(
         "LearningEvent",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+    misconceptions: Mapped[list["UserMisconception"]] = relationship(
+        "UserMisconception",
         back_populates="user",
         cascade="all, delete-orphan",
         lazy="selectin",
@@ -101,13 +108,13 @@ class UserConceptState(Base, UUIDMixin, TimestampMixin):
 
     def __repr__(self) -> str:
         return (
-            f"<UserConceptState(user_id='{self.user_id}', concept_id='{self.concept_id}', "
+            f"<UserConceptState(user='{self.user_id}', concept='{self.concept_id}', "
             f"mastery={self.mastery:.2f}, status='{self.status}')>"
         )
 
 
 class LearningEvent(Base, UUIDMixin):
-    """Immutable log of a discrete learning interaction or assessment event."""
+    """Immutable audit trail log of learning interactions, lessons viewed, and assessment results."""
 
     __tablename__ = "learning_events"
 
@@ -164,4 +171,54 @@ class LearningEvent(Base, UUIDMixin):
         return (
             f"<LearningEvent(id='{self.id}', type='{self.event_type}', "
             f"user_id='{self.user_id}', concept_id='{self.concept_id}')>"
+        )
+
+
+class UserMisconception(Base, UUIDMixin, TimestampMixin):
+    """Tracks diagnosed misconceptions and mental model flaws exhibited by a learner."""
+
+    __tablename__ = "user_misconceptions"
+
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    concept_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("concepts.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    misconception_tag: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+        index=True,
+        comment="Categorized taxonomy identifier (e.g. mental_model_error, syntax_confusion)",
+    )
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    occurrence_count: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, default=0.8, nullable=False)
+    is_resolved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
+    last_occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    user: Mapped["User"] = relationship("User", back_populates="misconceptions")
+    concept: Mapped["Concept"] = relationship("Concept", lazy="selectin")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id", "concept_id", "misconception_tag", name="uq_user_concept_misconception"
+        ),
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<UserMisconception(user='{self.user_id}', tag='{self.misconception_tag}', "
+            f"count={self.occurrence_count}, resolved={self.is_resolved})>"
         )

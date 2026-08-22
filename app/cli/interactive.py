@@ -11,11 +11,12 @@ from rich.table import Table
 from rich.text import Text
 
 from app.agents.workflow import LearningWorkflowRunner
-from app.assessment.service import QuestionService
+from app.assessment.service import AssessmentService, QuestionService
 from app.curriculum.models import Course
 from app.curriculum.repository import CourseRepository
 from app.curriculum.service import CurriculumService
 from app.db.session import async_session_factory
+from app.learner.diagnostic import DiagnosticService
 from app.learner.models import User
 from app.learner.schemas import LearnerCourseProgressSchema
 from app.learner.service import LearnerService
@@ -163,13 +164,26 @@ class InteractiveLearningSession:
         self.console.print(table)
         self.console.print()
 
-    def render_objective_banner(self, concept_name: str, selection_reason: str) -> None:
-        """Display today's learning objective and reason."""
+    def render_objective_banner(
+        self,
+        concept_name: str,
+        selection_reason: str,
+        recommendation_reasons: list[str] | None = None,
+        score: float | None = None,
+    ) -> None:
+        """Display today's learning objective and explainable structured reasons."""
         content = (
-            f"[bold green]Today's Objective:[/bold green] [bold white]{concept_name}[/bold white]\n\n"
-            f"[bold cyan]Why this concept?[/bold cyan]\n"
-            f"[italic]{selection_reason}[/italic]"
+            f"[bold green]Today's Objective:[/bold green] [bold white]{concept_name}[/bold white]\n"
         )
+        if score is not None:
+            content += f"[dim]Recommendation Priority Score: {score:.2f}[/dim]\n"
+        content += f"\n[bold cyan]Why this concept?[/bold cyan]\n{selection_reason}\n"
+
+        if recommendation_reasons:
+            content += "\n[bold]Decision Factors:[/bold]\n"
+            for r in recommendation_reasons:
+                content += f"  • [italic yellow]{r}[/italic yellow]\n"
+
         self.console.print(Panel(content, title="🎯 Active Objective", border_style="green"))
 
     def render_lesson(self, lesson_markdown: str) -> None:
@@ -232,6 +246,57 @@ class InteractiveLearningSession:
 
         self.console.print(Panel(content, title=result_title, border_style=border_col))
 
+    async def run_diagnostic_flow(self, user: User, course: Course) -> None:
+        """Execute diagnostic assessment for returning learners."""
+        async with self.session_factory() as session:
+            diag_service = DiagnosticService(session)
+            attempt, questions = await diag_service.build_diagnostic_assessment(
+                user_id=user.id,
+                course_id=course.id,
+                question_count=3,
+            )
+
+        self.console.print(
+            f"\n[bold yellow]📋 Starting Diagnostic Assessment ({len(questions)} Questions)[/bold yellow]"
+        )
+
+        for idx, q in enumerate(questions, 1):
+            self.console.print(
+                f"\n[bold magenta]Diagnostic Question {idx}/{len(questions)}[/bold magenta]"
+            )
+            ans, resp_time = self.render_question_and_collect_answer(
+                prompt=q.prompt,
+                q_type=q.type,
+                options=q.options,
+                difficulty=q.difficulty,
+            )
+
+            async with self.session_factory() as session:
+                assess_service = AssessmentService(session)
+                _, eval_res, mastery_res = await assess_service.submit_question_answer(
+                    assessment_attempt_id=attempt.id,
+                    question_id=q.id,
+                    user_answer=ans,
+                    response_time_ms=resp_time,
+                )
+
+            self.render_grading_feedback(
+                is_correct=eval_res.is_correct,
+                feedback=eval_res.feedback,
+                mastery_before=mastery_res.previous_mastery,
+                new_mastery=mastery_res.new_mastery,
+                delta_mastery=mastery_res.delta_mastery,
+                new_status=mastery_res.new_status,
+            )
+
+        # Calibrate state
+        async with self.session_factory() as session:
+            diag_service = DiagnosticService(session)
+            cal_summary = await diag_service.calibrate_knowledge_state(attempt.id)
+            self.console.print(
+                f"\n[bold green]✓ Diagnostic Complete! Calibrated score: {cal_summary.score_percentage:.1f}%[/bold green]\n"
+            )
+
     async def run(
         self,
         username: str | None = None,
@@ -246,6 +311,28 @@ class InteractiveLearningSession:
         await self.ensure_seed_data()
         user = await self.select_or_create_user(username)
         course = await self.select_course(course_slug)
+
+        # Check for returning learner diagnostic
+        async with self.session_factory() as session:
+            diag_service = DiagnosticService(session)
+            profile = await diag_service.detect_returning_learner(user.id, course.id)
+
+            if profile.is_returning and profile.is_diagnostic_recommended:
+                self.console.print(
+                    Panel(
+                        f"Welcome back, [bold cyan]{user.display_name}[/bold cyan]!\n"
+                        f"It has been [bold]{profile.days_since_active:.1f} days[/bold] since your last activity.\n"
+                        f"Status: [yellow]{profile.diagnostic_reason}[/yellow]",
+                        title="👋 Returning Learner Detected",
+                        border_style="yellow",
+                    )
+                )
+                take_diag = Confirm.ask(
+                    "Would you like to take a quick 3-question diagnostic quiz to calibrate your knowledge?",
+                    default=True,
+                )
+                if take_diag:
+                    await self.run_diagnostic_flow(user, course)
 
         async with self.session_factory() as session:
             learner_service = LearnerService(session)
@@ -278,6 +365,8 @@ class InteractiveLearningSession:
                 selection_reason=state.get(
                     "selection_reason", "Recommended step in learning path."
                 ),
+                recommendation_reasons=state.get("recommendation_reasons", []),
+                score=state.get("recommendation_score"),
             )
 
             self.render_lesson(state.get("lesson_full_markdown", ""))
