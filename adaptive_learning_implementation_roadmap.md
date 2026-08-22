@@ -359,23 +359,23 @@ Update Learner State
 Continue / Finish
 ```
 
-- [ ] `IN_PROGRESS` Define LangGraph state schema
-- [ ] `IN_PROGRESS` Implement `load_learner_state` node
-- [ ] `IN_PROGRESS` Implement `select_concept` node
-- [ ] `IN_PROGRESS` Implement `teach` node
-- [ ] `IN_PROGRESS` Implement `assess` node
-- [ ] `IN_PROGRESS` Implement `update_learner_state` node
-- [ ] `IN_PROGRESS` Implement terminal/continue routing
-- [ ] `IN_PROGRESS` Add graph-level tests
+- [x] `DONE` Define LangGraph state schema
+- [x] `DONE` Implement `load_learner_state` node
+- [x] `DONE` Implement `select_concept` node
+- [x] `DONE` Implement `teach` node
+- [x] `DONE` Implement `assess` node
+- [x] `DONE` Implement `update_learner_state` node
+- [x] `DONE` Implement terminal/continue routing
+- [x] `DONE` Add graph-level tests
 
 ## 6.2 Node Responsibility Rules
 
-- [ ] `IN_PROGRESS` Keep learner-state calculations deterministic
-- [ ] `IN_PROGRESS` Keep concept selection deterministic
-- [ ] `IN_PROGRESS` Use LLM for teaching/content generation
-- [ ] `IN_PROGRESS` Use LLM for free-form answer interpretation where necessary
-- [ ] `IN_PROGRESS` Do not let the LLM directly overwrite mastery values
-- [ ] `IN_PROGRESS` Ensure all important decisions are explainable
+- [x] `DONE` Keep learner-state calculations deterministic
+- [x] `DONE` Keep concept selection deterministic
+- [x] `DONE` Use LLM for teaching/content generation
+- [x] `DONE` Use LLM for free-form answer interpretation where necessary
+- [x] `DONE` Do not let the LLM directly overwrite mastery values
+- [x] `DONE` Ensure all important decisions are explainable
 
 ---
 
@@ -385,17 +385,17 @@ The terminal is the primary development interface. No frontend is required.
 
 ## 7.1 CLI
 
-- [ ] `PENDING` Implement CLI entrypoint
-- [ ] `PENDING` User creation/selection
-- [ ] `PENDING` Course selection
-- [ ] `PENDING` Display current learner state
-- [ ] `PENDING` Start learning session
-- [ ] `PENDING` Display generated lesson
-- [ ] `PENDING` Present questions
-- [ ] `PENDING` Collect answers
-- [ ] `PENDING` Display assessment result
-- [ ] `PENDING` Display updated mastery
-- [ ] `PENDING` Explain why next concept was selected
+- [x] `DONE` Implement CLI entrypoint
+- [x] `DONE` User creation/selection
+- [x] `DONE` Course selection
+- [x] `DONE` Display current learner state
+- [x] `DONE` Start learning session
+- [x] `DONE` Display generated lesson
+- [x] `DONE` Present questions
+- [x] `DONE` Collect answers
+- [x] `DONE` Display assessment result
+- [x] `DONE` Display updated mastery
+- [x] `DONE` Explain why next concept was selected
 
 Target:
 
@@ -1256,9 +1256,9 @@ The coding agent should follow these rules:
 Set these manually as work progresses.
 
 ```yaml
-phase: "PHASE 6"
+phase: "PHASE 8"
 overall_status: "IN_PROGRESS"
-current_task: "PHASE 6 — MVP: LangGraph Learning Workflow (6.1 Main Graph, 6.2 Pedagogical Agents, 6.3 State Reducer)"
+current_task: "PHASE 8 — MVP: Returning Learner / Diagnostic (8.1 Return Detection, 8.2 Diagnostic Assessment Set, 8.3 Knowledge State Reset / Calibration)"
 blocked_tasks: []
-last_completed_task: "PHASE 5 — MVP: Assessment Engine"
+last_completed_task: "PHASE 7 — MVP: Terminal Experience"
 ```

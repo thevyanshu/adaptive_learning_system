@@ -38,9 +38,9 @@ class UserRepository:
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def list_all(self) -> Sequence[User]:
-        """List all registered users."""
-        stmt = select(User).order_by(User.created_at.desc())
+    async def list_all(self, limit: int = 100) -> Sequence[User]:
+        """List registered users."""
+        stmt = select(User).order_by(User.created_at.desc()).limit(limit)
         result = await self.session.execute(stmt)
         return result.scalars().all()
 

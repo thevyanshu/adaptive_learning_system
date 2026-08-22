@@ -59,6 +59,11 @@ class LearnerCourseProgressSchema(BaseModel):
     average_mastery: float
     concept_states: list[UserConceptStateResponseSchema]
 
+    @property
+    def overall_progress(self) -> float:
+        """Percentage of course concepts mastered."""
+        return self.mastered_concepts / self.total_concepts if self.total_concepts > 0 else 0.0
+
 
 class LearningEventCreateSchema(BaseModel):
     """Schema for logging a learning event."""
